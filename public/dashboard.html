@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Übersicht – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+  <!-- Grundgerüst jeder App-Seite: Navigation links (bzw. oben am Handy) + Inhalt -->
+  <div class="app">
+    <nav class="nav" id="app-nav" aria-label="Hauptnavigation"></nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Übersicht</h1>
+      </div>
+
+      <!-- Kennzahlen-Karten (Werte werden in Meilenstein 4 per API geladen) -->
+      <section class="grid grid--4" aria-label="Kennzahlen">
+        <div class="card"><div class="card__label">Nettovermögen</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Kontostände</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Vermögenswerte</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Restschuld Kredite</div><div class="card__value num negative">–</div></div>
+      </section>
+
+      <p class="empty">Das Dashboard wird in einem späteren Meilenstein mit Daten gefüllt.</p>
+    </main>
+  </div>
+
+  <!-- Gemeinsame Skripte: API-Helfer, Formatierung, Navigation -->
+  <script src="/js/api.js"></script>
+  <script src="/js/format.js"></script>
+  <script src="/js/nav.js"></script>
+</body>
+</html>

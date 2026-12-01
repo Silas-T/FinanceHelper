@@ -1,0 +1,13 @@
+# Abhängigkeiten (werden per "npm install" geladen)
+node_modules/
+
+# Lokale Umgebungsvariablen mit Secrets – niemals committen!
+.env
+
+# Lokale SQLite-Datenbank (Daten bleiben lokal, gehören nicht ins Repo)
+data/*.db
+data/*.db-*
+
+# Logs / Systemdateien
+npm-debug.log*
+.DS_Store

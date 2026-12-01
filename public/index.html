@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinanceHelper – Deine Finanzen im Überblick</title>
+  <meta name="description" content="Einnahmen, Ausgaben, Vermögen und Kredite an einem Ort verwalten und analysieren.">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+  <!-- Öffentliche Kopfzeile (ohne App-Navigation, da noch nicht eingeloggt) -->
+  <header class="public-header">
+    <a class="nav__brand" href="/">FinanceHelper</a>
+    <a class="btn btn--secondary btn--small" href="/login">Login</a>
+  </header>
+
+  <main>
+    <!-- Einstiegsbereich -->
+    <section class="hero">
+      <h1>Deine Finanzen. Ein Überblick.</h1>
+      <p>
+        FinanceHelper zeigt dir, woher dein Geld kommt, wofür du es ausgibst
+        und wie sich dein Vermögen entwickelt – inklusive Prognose für die nächsten Jahre.
+      </p>
+      <a class="btn" href="/register">Kostenlos registrieren</a>
+      <a class="btn btn--secondary" href="/login">Ich habe schon ein Konto</a>
+    </section>
+
+    <!-- Funktionsübersicht -->
+    <section class="features" aria-label="Funktionen">
+      <div class="grid grid--3">
+        <article class="card">
+          <h3>Konten &amp; Buchungen</h3>
+          <p class="muted">Mehrere Bankkonten, einmalige und wiederkehrende Zahlungen wie Gehalt, Miete oder Versicherungen.</p>
+        </article>
+        <article class="card">
+          <h3>Ausgabenanalyse</h3>
+          <p class="muted">Ausgaben nach Kategorien, zeitlicher Verlauf und Vergleich mit dem Durchschnitt deiner Einkommensklasse.</p>
+        </article>
+        <article class="card">
+          <h3>Vermögen &amp; Kredite</h3>
+          <p class="muted">Immobilien, Aktien, Edelmetalle und Kredite erfassen – mit Vermögensverlauf und Forecast.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
