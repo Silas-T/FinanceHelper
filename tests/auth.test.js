@@ -3,71 +3,22 @@
  * ------------------
  * End-to-end tests for the auth API (sign-up, login, logout, /me).
  *
- * The test starts the real server as a child process with its own temporary
- * SQLite file, so it never touches data/finance.db. Run with: npm test
+ * The real server is started with its own temporary SQLite file
+ * (see helpers/testServer.js). Run with: npm test
  */
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { spawn } = require('node:child_process');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+const { startTestServer } = require('./helpers/testServer');
 
-const PORT = 3100 + Math.floor(Math.random() * 800);
-const BASE = `http://localhost:${PORT}/api`;
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'financehelper-test-'));
 let server;
-
-/** Small helper: JSON request, returns { status, body, cookie } */
-async function request(method, url, { body, cookie } = {}) {
-  const headers = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (cookie) headers.Cookie = cookie;
-  const res = await fetch(BASE + url, {
-    method,
-    headers,
-    body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
-  });
-  const text = await res.text();
-  const setCookie = res.headers.get('set-cookie');
-  return {
-    status: res.status,
-    body: text ? JSON.parse(text) : null,
-    // Only the "name=value" part is needed to send the cookie back
-    cookie: setCookie ? setCookie.split(';')[0] : null,
-    rawCookie: setCookie,
-  };
-}
+// Shortcut so the tests below can call request(...) directly
+const request = (...args) => server.request(...args);
 
 before(async () => {
-  server = spawn(process.execPath, ['server.js'], {
-    cwd: path.join(__dirname, '..'),
-    env: {
-      ...process.env,
-      PORT: String(PORT),
-      DATABASE_URL: `file:${path.join(tmpDir, 'test.db')}`,
-      JWT_SECRET: 'test-secret',
-      NODE_ENV: 'test',
-    },
-    stdio: 'ignore',
-  });
-  // Wait until the health check answers (max. ~10 s)
-  for (let i = 0; i < 100; i++) {
-    try {
-      const res = await fetch(`${BASE}/health`);
-      if (res.ok) return;
-    } catch {
-      /* server not up yet */
-    }
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error('Server did not start');
+  server = await startTestServer();
 });
 
-after(() => {
-  server.kill();
-  fs.rmSync(tmpDir, { recursive: true, force: true });
-});
+after(() => server.stop());
 
 const validUser = {
   display_name: 'Test User',
