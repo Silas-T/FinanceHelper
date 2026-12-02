@@ -202,8 +202,10 @@ format, nav) · landing page, dashboard placeholder · README, .env.example, .gi
 **Missing:** middleware, routes, services, remaining pages, form validation, charts, tests,
 comparison data, deployment.
 
-**Known gaps:** nav links and logout point to pages/endpoints that don't exist yet · dashboard
-unprotected and without data · `npm test` has no tests yet.
+**Update:** F0 and F1 are done (blue/white colour scheme, navigation without dead links,
+sign-up/login/logout API with tests, login and sign-up pages, protected pages). The dashboard is
+still a placeholder until F7. Implementation notes: `bcryptjs` is used instead of `bcrypt` (pure
+JavaScript, no native build on Render); `npm test` runs all `*.test.js` files.
 
 ---
 
@@ -232,11 +234,12 @@ so both have backend and frontend commits.
 - **Commits:** English, small and logical, with a subject that says what was done and a body
   explaining the details.
 
-### F0 – Clean up navigation (A, small)
-- The menu in `nav.js` only shows pages that exist; further items are added with their features.
+### F0 – Clean up navigation (A, small) – ✅ done
+- The menu in `nav.js` only shows pages that exist (at first only the dashboard); each feature
+  adds its menu entry in the same commit as its page.
 - **Done when:** no menu item leads to a 404 page.
 
-### F1 – Sign up, log in, log out (A)
+### F1 – Sign up, log in, log out (A) – ✅ done
 - **Sign up:** name, email, password, repeat password, income bracket (optional dropdown).
   Logged in automatically afterwards → dashboard.
 - **Log in:** email + password. Wrong data → "Email or password is incorrect" (deliberately
