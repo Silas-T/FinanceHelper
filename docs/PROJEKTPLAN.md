@@ -1,7 +1,7 @@
 # FinanceHelper – Projektplan
 
 ## Context
-Das Repo `silas-t/financehelper` ist leer (nur README). Für das Kursprojekt bauen wir eine Web-App, die einen Überblick über die privaten Finanzen gibt: Konten, Einnahmen/Ausgaben (einmalig und periodisch), Ausgabenanalyse mit Vergleichswerten, Vermögenswerte, Kredite und eine Vermögensentwicklung mit Forecast.
+Für das Kursprojekt bauen wir eine Web-App, die einen Überblick über die privaten Finanzen gibt: Konten, Einnahmen/Ausgaben (einmalig und periodisch), Ausgabenanalyse mit Vergleichswerten, Vermögenswerte, Kredite und eine Vermögensentwicklung mit Forecast.
 Pflichtanforderungen: Kurs-Stack (HTML/CSS/JS + Framework), Daten bleiben dauerhaft gespeichert, ≥ 4 Seiten mit Navigation, validierte Formulare, responsives Layout, Git-Commits von allen Teammitgliedern, README.
 
 **Getroffene Entscheidungen:** Node.js + Express · Vanilla HTML/CSS/JS (kein Build-Schritt) · SQLite über **libSQL/Turso** (lokal Datei, online Turso-Cloud) · Hosting auf Render (Free) · Team aus 2 Personen · Code wird durchgehend kommentiert.
@@ -192,6 +192,12 @@ Mobile-first CSS mit CSS-Variablen. Breakpoints 600 px / 900 px. Navigation: Sei
 
 Lokal: `npm install` → `.env` aus `.env.example` kopieren (`DATABASE_URL=file:./data/finance.db`) → `npm run dev`.
 
+### Geklärt: Warum keine committete .db-Datei / Turso-Anbindung
+- Eine ins Repo committete `.db`-Datei würde auf Render Free bei jedem Deploy/Neustart (auch nach ~15 Min. Inaktivität) auf den Git-Stand zurückgesetzt → neue Daten weg. Außerdem Binär-Konflikte in Git und Nutzerdaten im Repo. Daher: `.db` bleibt in `.gitignore`, die App legt sie selbst an.
+- Alternativen betrachtet: Supabase (Postgres, kostenlos, aber kein SQLite, Pausierung nach ~1 Woche Inaktivität), Render Persistent Disk (kostenpflichtig). Entscheidung bleibt **Turso**.
+- Entwicklung (lokal und in Claude Code) läuft komplett gegen die lokale Datei – Claude Code braucht dafür keinen Turso-Zugang.
+- Turso wird erst im Deployment-Meilenstein eingerichtet: DB + Token im Turso-Dashboard/CLI erstellen, Werte nur im Render-Dashboard eintragen. Soll Claude Code die Online-DB testen, wird der Token über das sichere Credential-Formular der Cloud-Umgebung gespeichert (nie im Chat/Repo), URL dann als `https://<name>-<org>.turso.io`.
+
 ---
 
 ## 10. Team- & Git-Organisation (2 Personen)
@@ -219,5 +225,122 @@ Lokal: `npm install` → `.env` aus `.env.example` kopieren (`DATABASE_URL=file:
 - Responsive: Playwright-Screenshots bei 375 px und 1440 px Breite für alle Seiten.
 - Zugriffsschutz: zweiter Nutzer sieht keine Daten des ersten; geschützte Seiten ohne Login → Weiterleitung.
 
-## Erster Umsetzungsschritt nach Freigabe
-Meilenstein 1 auf Branch `claude/ecstatic-babbage-0upbqh`: Projektgerüst, Server, DB-Schema/Seed, CSS-Basis, Navigation, README – kommentiert, committet und gepusht.
+## Ist-Stand (geprüft am 02.12.2026)
+Branch `claude/ecstatic-babbage-0upbqh` = origin, 1 Sammel-Commit `798a8fd` über main (20 Dateien versioniert).
+
+**Vorhanden & funktionsfähig:** package.json (express, @libsql/client, dotenv, helmet) · server.js (helmet, JSON, statische Dateien, `/api/health`, 404 + Fehler-Handler) · db/connection.js, schema.sql (alle 10 Tabellen), init.js, seed.js (14 Ausgaben-, 7 Einnahmen-Kategorien, 7 Asset-Gruppen) · CSS base/layout/components (responsive) · js api.js, format.js, nav.js · index.html (Landing), dashboard.html (Platzhalter) · README, .env.example, .gitignore, docs/PROJEKTPLAN.md.
+
+**Fehlt noch:** middleware/ (auth, validate) · alle 9 routes/ · alle 5 services/ · 9 HTML-Seiten (login, register, accounts, transactions, analysis, assets, loans, wealth, settings) · js formValidation.js, charts.js, alle pages/*.js · tests/ · Abhängigkeiten bcrypt, jsonwebtoken, cookie-parser, express-rate-limit · Vergleichsdaten (benchmark_spending leer) · Deployment.
+
+**Offene Mängel im Bestand:** Nav-Links/Logout zeigen auf noch nicht existierende Seiten/Endpunkte · Dashboard ungeschützt + ohne Daten · `npm test` läuft ohne Tests · docs/PROJEKTPLAN.md ohne Turso-Nachtrag · Sammel-Commit (Aufteilung offen).
+
+## Phase 1: Hauptfeatures (baut auf dem bestehenden Commit `798a8fd` auf)
+Der vorhandene Fundament-Commit bleibt. Fokus jetzt: **Signup/Login, Konten, Transaktionen (erstellen/bearbeiten/löschen, einmalig + wiederkehrend), Einnahmen-/Ausgabenübersicht und Dashboard.** Analyse mit Vergleichswerten, Vermögen, Kredite, Forecast und Deployment folgen in Phase 2.
+
+**Aufteilung:** vertikal nach Features – jede Person baut ihr Feature komplett (Backend-Route + Seite + JS). So hat jeder Commits in Server- und Frontend-Code und kann eigenständig arbeiten.
+- **Person A – „Nutzer & Konten“:** F0, F1, F2, F3, F7
+- **Person B – „Geldflüsse“:** F4, F5, F6
+(Namen Alexander/Silas frei zuordnen.)
+
+### Gemeinsame Absprachen vor dem Start (zusammen, ~1 Stunde)
+- **Fehlerformat der API:** `400 { error: "…", errors: { feld: "Meldung" } }`, `401` nicht eingeloggt, `404` nicht gefunden / fremder Datensatz.
+- **Datenformat:** Beträge immer in Cent (`amount_cents`), Datum `YYYY-MM-DD`, Antworten als JSON.
+- **Wiederverwendung:** `public/js/api.js` (API-Aufrufe), `public/js/format.js` (Euro/Datum), `public/js/nav.js` (Navigation), CSS-Klassen aus `components.css` (`.card`, `.form__field`, `.form__error`, `.table`, `.btn`).
+- **Reihenfolge-Abhängigkeit:** B braucht Login (F1) und Konten (F3) für echte Tests → A macht diese zuerst; B beginnt parallel mit F5 (Rechenlogik, ohne Login testbar) und dem Seiten-Grundgerüst.
+
+---
+
+### F0 – Navigation aufräumen (A, klein)
+- Menü in `nav.js` zeigt nur Seiten, die es gibt: Übersicht, Transaktionen, Einnahmen & Ausgaben, Konten. Weitere Menüpunkte werden mit ihren Features ergänzt.
+- **Fertig, wenn:** kein Menüpunkt führt auf eine 404-Seite.
+
+### F1 – Signup, Login, Logout (A)
+**Inhalt:**
+- **Registrieren:** Name, E-Mail, Passwort, Passwort wiederholen, Einkommensklasse (Auswahlliste, optional). Danach automatisch eingeloggt → Dashboard.
+- **Login:** E-Mail + Passwort. Falsche Daten → „E-Mail oder Passwort falsch“ (bewusst ohne Hinweis, was falsch war).
+- **Logout:** Button in der Navigation, löscht das Login-Cookie.
+- **Seitenschutz:** Alle App-Seiten prüfen beim Laden `GET /api/auth/me`; nicht eingeloggt → `/login`. Eingeloggt auf `/login` → `/dashboard`.
+- **Validierung:** Name 2–60 Zeichen · gültige E-Mail · Passwort ≥ 8 Zeichen mit mind. 1 Zahl · Passwörter gleich · E-Mail noch nicht vergeben. Fehler erscheinen rot unter dem Feld, im Browser und vom Server.
+- **Sicherheit:** bcrypt-Hash, JWT im httpOnly-Cookie (7 Tage), Rate-Limit auf Login/Registrierung.
+
+**Dateien:** `middleware/auth.js`, `middleware/validate.js`, `routes/auth.js`, `public/login.html`, `public/register.html`, `public/js/formValidation.js`, `public/js/pages/login.js`, `public/js/pages/register.js`; Pakete bcrypt, jsonwebtoken, cookie-parser, express-rate-limit.
+**API:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
+**Commits:** (1) Auth-Backend + Middleware · (2) Login-/Registrierungsseite + Formularvalidierung · (3) Seitenschutz + Logout.
+
+### F2 – Kategorien bereitstellen (A, klein)
+- `GET /api/categories?kind=income|expense` liefert Standard-Kategorien + eigene des Nutzers (Name, Farbe).
+- Eigene Kategorien anlegen: `POST /api/categories` (Name 2–40 Zeichen, Typ, Farbe; kein Duplikat-Name). Im Transaktionsformular als Option „+ Neue Kategorie“.
+**Dateien:** `routes/categories.js`. **Commit:** ein Commit.
+
+### F3 – Bankkonten (A)
+**Inhalt:**
+- Seite **Konten**: Liste aller Konten als Karten mit Name, Bank, Typ (Giro, Spar, Tagesgeld, Bar …) und **aktuellem Kontostand**; Summe aller Konten oben.
+- Konto anlegen / bearbeiten / archivieren (Löschen nur, wenn keine Transaktionen daran hängen – sonst Hinweis „Konto archivieren“).
+- **Felder & Validierung:** Name (Pflicht), Typ (Pflicht), Bank (optional), Anfangssaldo (Zahl, darf negativ sein), Stichtag Anfangssaldo (gültiges Datum, nicht in der Zukunft).
+- **Kontostand** = Anfangssaldo + Einnahmen − Ausgaben bis heute (inkl. wiederkehrender) → nutzt `services/recurrence.js` von B.
+
+**Dateien:** `routes/accounts.js`, `services/balances.js`, `public/accounts.html`, `public/js/pages/accounts.js`.
+**API:** `GET/POST /api/accounts`, `PUT/DELETE /api/accounts/:id`.
+**Commits:** (1) Konten-API · (2) Konten-Seite · (3) Kontostand-Berechnung (sobald F5 fertig).
+
+### F4 – Transaktionen erstellen, bearbeiten, löschen (B)
+**Inhalt:**
+- Seite **Transaktionen** mit Formular oben (bzw. auf dem Handy über Button „+ Neue Transaktion“) und Tabelle darunter.
+- **Felder:** Typ (Einnahme / Ausgabe), Betrag, Konto, Kategorie (passend zum Typ gefiltert), Datum, Beschreibung, Checkbox **„wiederkehrend“** → Intervall (wöchentlich, monatlich, vierteljährlich, jährlich) und optional Enddatum.
+- **Validierung:** Betrag > 0 und max. 2 Nachkommastellen (Eingabe „12,50“ und „12.50“ erlaubt) · Konto und Kategorie müssen dem Nutzer gehören · gültiges Datum · Enddatum nach Startdatum · Beschreibung max. 200 Zeichen.
+- **Tabelle:** Datum, Beschreibung, Kategorie (Farbpunkt), Konto, Betrag (grün Einnahme / rot Ausgabe), Symbol für wiederkehrend; Filter nach Zeitraum, Typ, Konto, Kategorie; neueste zuerst.
+- **Bearbeiten:** Klick auf „Bearbeiten“ füllt das Formular vor, Button wird zu „Speichern“.
+- **Löschen:** mit Bestätigungsdialog. Bei wiederkehrenden Buchungen Wahl: „ganze Serie löschen“ oder „ab heute beenden“ (setzt Enddatum).
+- **Reiter „Wiederkehrende Zahlungen“:** Liste aller Daueraufträge (Gehalt, Miete, Versicherung …) mit Intervall, nächster Fälligkeit und umgerechneter Monatsbelastung.
+- Leerer Zustand: „Noch keine Transaktionen – lege deine erste an“.
+
+**Dateien:** `routes/transactions.js`, `public/transactions.html`, `public/js/pages/transactions.js`.
+**API:** `GET /api/transactions?from&to&kind&account&category`, `POST`, `PUT /:id`, `DELETE /:id`.
+**Commits:** (1) Transaktions-API (einmalig) · (2) Transaktionsseite: Formular + Tabelle · (3) Bearbeiten + Löschen · (4) Wiederkehrend in Formular/Tabelle + Reiter Daueraufträge.
+
+### F5 – Wiederkehrende Zahlungen berechnen (B)
+- `services/recurrence.js`: wandelt eine Regel (Start, Intervall, Ende) in konkrete Termine innerhalb eines Zeitraums um. Sonderfall Monatsende (31.01. → 28./29.02. → 31.03.).
+- Wird von Transaktionsliste, Übersicht, Kontoständen und Dashboard genutzt.
+- **Tests** `tests/recurrence.test.js`: monatlich, vierteljährlich, jährlich, Enddatum, Monatsende, Zeitraum vor Start.
+**Commit:** ein Commit (Logik + Tests) – kann sofort parallel zu F1 starten.
+
+### F6 – Einnahmen- & Ausgabenübersicht (B)
+**Inhalt:**
+- Seite **Einnahmen & Ausgaben** mit Zeitraumwahl: dieser Monat, letzter Monat, dieses Jahr, letzte 12 Monate, eigener Zeitraum.
+- **Kennzahlen-Karten:** Summe Einnahmen, Summe Ausgaben, Saldo, Sparquote (Saldo / Einnahmen in %).
+- **Diagramme (Chart.js):**
+  - Donut **Ausgaben nach Kategorie** und Donut **Einnahmen nach Quelle**
+  - Balkendiagramm **Einnahmen vs. Ausgaben pro Monat**
+  - Linie **Ausgabenverlauf** über die Monate
+- **Tabelle je Kategorie:** Summe, Anteil in %, Ø pro Monat; Klick → Transaktionsseite gefiltert auf diese Kategorie.
+- Wiederkehrende Zahlungen werden mitgezählt (über F5).
+
+**Dateien:** `routes/analysis.js` (erst nur Übersicht-Endpunkt), `public/overview.html`, `public/js/pages/overview.js`, `public/js/charts.js`.
+**API:** `GET /api/analysis/summary?from&to` → `{ totals, byCategory, byMonth }`.
+**Commits:** (1) Summary-API · (2) Seite mit Kennzahlen + Tabelle · (3) Diagramme.
+*(Der Vergleich mit Durchschnittswerten anderer Haushalte kommt in Phase 2 auf der Analyse-Seite.)*
+
+### F7 – Dashboard / Übersicht (A, nach F3–F6)
+**Inhalt:**
+- Begrüßung mit Namen.
+- **Karten:** Gesamtkontostand, Einnahmen dieser Monat, Ausgaben dieser Monat, Sparquote.
+- **Kontostände** aller Konten (Kurzliste).
+- **Letzte 5 Transaktionen** mit Link „Alle anzeigen“.
+- **Nächste fällige wiederkehrende Zahlungen** (nächste 30 Tage).
+- **Top-3-Ausgabenkategorien** des Monats als Mini-Donut.
+- Schnellbutton „+ Transaktion“.
+- Leerer Zustand für neue Nutzer: Schritt-für-Schritt-Hinweis „1. Konto anlegen → 2. Gehalt/Miete erfassen“.
+
+**Dateien:** `routes/dashboard.js` (ein Endpunkt `GET /api/dashboard`, nutzt balances + recurrence), `public/dashboard.html` (vorhanden, wird gefüllt), `public/js/pages/dashboard.js`.
+**Commits:** (1) Dashboard-API · (2) Dashboard-Seite.
+
+### Abschluss Phase 1 (beide)
+- Gegenseitiges Review / Testen der Features des anderen (Zugriffsschutz: zweiter Nutzer sieht keine fremden Daten).
+- README um Funktionsliste + Screenshots ergänzen, `docs/PROJEKTPLAN.md` aktualisieren (inkl. Turso-Nachtrag).
+
+**Umfang grob:** A ≈ 11 Commits, B ≈ 10 Commits.
+
+### Phase 2 (später)
+Eigene Kategorien/Einstellungen-Seite · Ausgabenanalyse mit Vergleichswerten (Ø gleiche Einkommensklasse / Ø alle) · Vermögenswerte · Kredite · Vermögensentwicklung & Forecast · Deployment Render + Turso.
+
+Offen/zurückgestellt: genaue Commit-Zuordnung zu Alexander/Silas.
