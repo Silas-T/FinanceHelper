@@ -1,13 +1,13 @@
-# Abhängigkeiten (werden per "npm install" geladen)
+# Dependencies (installed via "npm install")
 node_modules/
 
-# Lokale Umgebungsvariablen mit Secrets – niemals committen!
+# Local environment variables with secrets – never commit!
 .env
 
-# Lokale SQLite-Datenbank (Daten bleiben lokal, gehören nicht ins Repo)
+# Local SQLite database (data stays local, does not belong in the repo)
 data/*.db
 data/*.db-*
 
-# Logs / Systemdateien
+# Logs / system files
 npm-debug.log*
 .DS_Store

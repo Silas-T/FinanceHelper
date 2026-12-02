@@ -1,36 +1,36 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Übersicht – FinanceHelper</title>
+  <title>Dashboard – FinanceHelper</title>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
   <link rel="stylesheet" href="/css/components.css">
 </head>
 <body>
-  <!-- Grundgerüst jeder App-Seite: Navigation links (bzw. oben am Handy) + Inhalt -->
+  <!-- Skeleton of every app page: navigation on the left (top on phones) + content -->
   <div class="app">
-    <nav class="nav" id="app-nav" aria-label="Hauptnavigation"></nav>
+    <nav class="nav" id="app-nav" aria-label="Main navigation"></nav>
 
     <main class="main">
       <div class="page-header">
-        <h1>Übersicht</h1>
+        <h1>Dashboard</h1>
       </div>
 
-      <!-- Kennzahlen-Karten (Werte werden in Meilenstein 4 per API geladen) -->
-      <section class="grid grid--4" aria-label="Kennzahlen">
-        <div class="card"><div class="card__label">Nettovermögen</div><div class="card__value num">–</div></div>
-        <div class="card"><div class="card__label">Kontostände</div><div class="card__value num">–</div></div>
-        <div class="card"><div class="card__label">Vermögenswerte</div><div class="card__value num">–</div></div>
-        <div class="card"><div class="card__label">Restschuld Kredite</div><div class="card__value num negative">–</div></div>
+      <!-- Key figure cards (values will be loaded from the API in a later milestone) -->
+      <section class="grid grid--4" aria-label="Key figures">
+        <div class="card"><div class="card__label">Net worth</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Account balances</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Assets</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Outstanding loans</div><div class="card__value num negative">–</div></div>
       </section>
 
-      <p class="empty">Das Dashboard wird in einem späteren Meilenstein mit Daten gefüllt.</p>
+      <p class="empty">The dashboard will be filled with data in a later milestone.</p>
     </main>
   </div>
 
-  <!-- Gemeinsame Skripte: API-Helfer, Formatierung, Navigation -->
+  <!-- Shared scripts: API helper, formatting, navigation -->
   <script src="/js/api.js"></script>
   <script src="/js/format.js"></script>
   <script src="/js/nav.js"></script>

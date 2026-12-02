@@ -1,7 +1,7 @@
 {
   "name": "financehelper",
   "version": "0.1.0",
-  "description": "FinanceHelper – Überblick über Einnahmen, Ausgaben, Vermögen und Kredite",
+  "description": "FinanceHelper – overview of income, expenses, assets and loans",
   "main": "server.js",
   "private": true,
   "scripts": {

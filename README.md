@@ -1,33 +1,33 @@
 # FinanceHelper
 
-Projekt für *Web Application Programming* von Alexander Rogalski und Silas Tausch.
+Project for *Web Application Programming* by Alexander Rogalski and Silas Tausch.
 
-FinanceHelper ist eine Web-App, die einen Überblick über die privaten Finanzen gibt:
+FinanceHelper is a web app that gives you an overview of your personal finances:
 
-- **Bankkonten** anlegen und Kontostände verfolgen
-- **Einnahmen und Ausgaben** erfassen – einmalig oder wiederkehrend (Gehalt, Miete, Versicherungen …)
-- **Ausgabenanalyse** nach Kategorien mit zeitlichem Verlauf und Vergleich mit dem Durchschnitt
-  der eigenen Einkommensklasse und aller Haushalte
-- **Vermögenswerte** (Immobilien, Aktien, Edelmetalle …) mit manuell aktualisierbaren Werten
-- **Kredite** mit Tilgungsplan und Restschuld
-- **Vermögensentwicklung** über wählbare Zeiträume und **Forecast** für die nächsten Jahre
-- Vorgefertigte Kategorien und Gruppen sowie eigene, selbst angelegte
+- **Bank accounts** – create accounts and track their balances
+- **Income and expenses** – one-off or recurring (salary, rent, insurance …)
+- **Spending analysis** by category with trends over time and a comparison with the average
+  of your own income bracket and of all households
+- **Assets** (real estate, stocks, precious metals …) with manually updatable values
+- **Loans** with repayment schedule and outstanding balance
+- **Net worth history** over selectable periods and a **forecast** for the coming years
+- Predefined categories and groups plus user-defined ones
 
-> Status: Meilenstein 1 (Projektfundament) ist umgesetzt. Den vollständigen Plan findest du in
-> [`docs/PROJEKTPLAN.md`](docs/PROJEKTPLAN.md).
+> Status: milestone 1 (project foundation) is done. The full plan and the work split are in
+> [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
 
-## Tech-Stack
+## Tech stack
 
-| Bereich   | Technologie |
-|-----------|-------------|
-| Frontend  | HTML, CSS, Vanilla JavaScript, Chart.js (CDN) |
+| Area      | Technology |
+|-----------|------------|
+| Frontend  | HTML, CSS, vanilla JavaScript, Chart.js (CDN) |
 | Backend   | Node.js + Express |
-| Datenbank | SQLite über `@libsql/client` (lokal als Datei, online über Turso) |
-| Hosting   | Render (Web Service) + Turso (Datenbank) |
+| Database  | SQLite via `@libsql/client` (local file, Turso in production) |
+| Hosting   | Render (web service) + Turso (database) |
 
-## Lokal starten
+## Running locally
 
-Voraussetzung: [Node.js](https://nodejs.org/) ab Version 20.
+Requirement: [Node.js](https://nodejs.org/) version 20 or newer.
 
 ```bash
 npm install
@@ -41,38 +41,38 @@ cp .env.example .env
 npm run dev
 ```
 
-Danach im Browser <http://localhost:3000> öffnen. Die Datenbank wird beim ersten Start automatisch
-unter `data/finance.db` angelegt und mit Standard-Kategorien befüllt. Die Daten bleiben nach einem
-Neustart erhalten.
+Then open <http://localhost:3000> in your browser. On first start the database is created
+automatically at `data/finance.db` and filled with the default categories. Data persists across
+restarts.
 
-Weitere Befehle:
+Other commands:
 
-- `npm start` – Server ohne automatischen Neustart starten (Produktion)
-- `npm test` – Tests der Rechenlogik ausführen
+- `npm start` – start the server without auto-reload (production)
+- `npm test` – run the tests for the calculation logic
 
-## Projektstruktur
+## Project structure
 
 ```
-server.js        Einstiegspunkt (Express-App)
-db/              Datenbankverbindung, Schema (schema.sql), Initialisierung, Standarddaten
-routes/          API-Endpunkte je Ressource (/api/...)
-middleware/      Login-Prüfung und Validierungs-Helfer
-services/        Rechenlogik (wiederkehrende Buchungen, Kredite, Forecast)
-public/          Frontend: HTML-Seiten, css/, js/ (gemeinsame Helfer + ein Skript pro Seite)
-tests/           Tests mit dem eingebauten Node-Testrunner
-docs/            Projektplan
+server.js        Entry point (Express app)
+db/              Database connection, schema (schema.sql), initialisation, default data
+routes/          API endpoints per resource (/api/...)
+middleware/      Login check and validation helpers
+services/        Calculation logic (recurring transactions, loans, forecast)
+public/          Frontend: HTML pages, css/, js/ (shared helpers + one script per page)
+tests/           Tests using Node's built-in test runner
+docs/            Project plan
 ```
 
 ## Deployment (Render + Turso)
 
-Render (Free) löscht lokale Dateien bei jedem Neustart. Deshalb liegt die Datenbank online bei
-[Turso](https://turso.tech) (gehostetes SQLite), damit die Daten dauerhaft erhalten bleiben.
+Render (free tier) deletes local files on every restart. That is why the database lives online at
+[Turso](https://turso.tech) (hosted SQLite), so the data is kept permanently.
 
-1. Bei Turso eine Datenbank anlegen und die URL (`libsql://…`) sowie einen Auth-Token erzeugen.
-2. Bei Render einen **Web Service** aus diesem GitHub-Repository erstellen:
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-3. Unter *Environment* folgende Variablen setzen:
+1. Create a database at Turso and generate its URL (`libsql://…`) and an auth token.
+2. On Render, create a **Web Service** from this GitHub repository:
+   - Build command: `npm install`
+   - Start command: `npm start`
+3. Under *Environment*, set these variables:
    `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `JWT_SECRET`, `NODE_ENV=production`.
 
-Hinweis: Ein Render-Free-Dienst schläft nach Inaktivität ein; der erste Aufruf kann dann 30–60 s dauern.
+Note: a free Render service goes to sleep when idle; the first request can then take 30–60 s.

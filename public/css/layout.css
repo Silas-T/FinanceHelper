@@ -1,10 +1,10 @@
 /* ==================================================================
-   layout.css – Seitenaufbau, Navigation und responsive Raster
-   Mobile-first: Grundregeln gelten fürs Handy, @media-Regeln erweitern
-   das Layout für größere Bildschirme (600 px Tablet, 900 px Laptop).
+   layout.css – page structure, navigation and responsive grid
+   Mobile-first: base rules target phones, @media rules extend the
+   layout for larger screens (600 px tablet, 900 px laptop).
    ================================================================== */
 
-/* ---------- Grundgerüst der App-Seiten ---------- */
+/* ---------- Skeleton of the app pages ---------- */
 .app {
   min-height: 100vh;
 }
@@ -25,7 +25,7 @@
 .page-header h1 { margin: 0; }
 
 /* ---------- Navigation ---------- */
-/* Handy: obere Leiste mit Burger-Button, Menü klappt darunter auf */
+/* Phone: top bar with burger button, menu expands below it */
 .nav {
   background: var(--color-nav-bg);
   color: var(--color-nav-text);
@@ -60,7 +60,7 @@
 }
 
 .nav__links {
-  display: none;            /* auf dem Handy standardmäßig zugeklappt */
+  display: none;            /* collapsed by default on phones */
   list-style: none;
   margin: 0;
   padding: 0 var(--space-2) var(--space-3);
@@ -89,20 +89,20 @@
 }
 .nav__divider { border-top: 1px solid #334155; margin: var(--space-2) 0; }
 
-/* ---------- Raster für Karten ---------- */
+/* ---------- Grid for cards ---------- */
 .grid {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: 1fr;           /* Handy: eine Spalte */
+  grid-template-columns: 1fr;           /* phone: one column */
 }
 
-/* ---------- Tablet ab 600 px ---------- */
+/* ---------- Tablet from 600 px ---------- */
 @media (min-width: 600px) {
   .main { padding: var(--space-6); }
   .grid--2, .grid--3, .grid--4 { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* ---------- Laptop ab 900 px: feste Seitenleiste links ---------- */
+/* ---------- Laptop from 900 px: fixed sidebar on the left ---------- */
 @media (min-width: 900px) {
   .app {
     display: grid;
@@ -119,7 +119,7 @@
   .grid--4 { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* ---------- Öffentliche Seiten (Landing, Login) ---------- */
+/* ---------- Public pages (landing, login) ---------- */
 .public-header {
   display: flex;
   justify-content: space-between;

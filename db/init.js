@@ -1,10 +1,10 @@
 /**
  * db/init.js
  * ----------
- * Wird beim Serverstart aufgerufen:
- *   1. Fremdschlüssel aktivieren (SQLite hat sie standardmäßig aus)
- *   2. schema.sql ausführen (legt fehlende Tabellen an)
- *   3. Standarddaten einfügen, falls die Datenbank neu ist
+ * Called on server start:
+ *   1. enable foreign keys (SQLite has them off by default)
+ *   2. run schema.sql (creates missing tables)
+ *   3. insert default data if the database is new
  */
 const fs = require('fs');
 const path = require('path');
@@ -14,12 +14,12 @@ const { seed } = require('./seed');
 async function initDatabase() {
   await db.execute('PRAGMA foreign_keys = ON');
 
-  // executeMultiple führt mehrere durch ";" getrennte SQL-Anweisungen aus
+  // executeMultiple runs several SQL statements separated by ";"
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   await db.executeMultiple(schema);
 
   await seed(db);
-  console.log('[db] Datenbank bereit');
+  console.log('[db] Database ready');
 }
 
 module.exports = { initDatabase };

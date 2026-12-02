@@ -1,14 +1,14 @@
 /**
  * api.js
  * ------
- * Kleiner Wrapper um fetch() für alle Aufrufe der FinanceHelper-API.
- *   - sendet/empfängt JSON
- *   - schickt das Login-Cookie automatisch mit
- *   - leitet bei 401 (nicht eingeloggt) zur Login-Seite weiter
- *   - wirft bei Fehlern ein ApiError-Objekt mit Feldfehlern (für Formulare)
+ * Small wrapper around fetch() for all calls to the FinanceHelper API.
+ *   - sends/receives JSON
+ *   - automatically sends the login cookie
+ *   - redirects to the login page on 401 (not logged in)
+ *   - throws an ApiError with field errors on failure (for forms)
  */
 
-/** Fehlerobjekt mit HTTP-Status und optionalen Feldfehlern { feld: "Meldung" } */
+/** Error object with HTTP status and optional field errors { field: "message" } */
 class ApiError extends Error {
   constructor(message, status, fieldErrors = {}) {
     super(message);
@@ -18,10 +18,10 @@ class ApiError extends Error {
 }
 
 /**
- * Führt einen API-Aufruf aus.
- * @param {string} path   z. B. "/accounts" (das Präfix /api wird ergänzt)
+ * Performs an API call.
+ * @param {string} path   e.g. "/accounts" (the /api prefix is added)
  * @param {object} [options] { method, body, redirectOn401 }
- * @returns {Promise<any>} die JSON-Antwort des Servers
+ * @returns {Promise<any>} the server's JSON response
  */
 async function api(path, { method = 'GET', body, redirectOn401 = true } = {}) {
   let response;
@@ -33,26 +33,26 @@ async function api(path, { method = 'GET', body, redirectOn401 = true } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    // Netzwerkfehler (Server nicht erreichbar)
-    throw new ApiError('Server nicht erreichbar. Bitte später erneut versuchen.', 0);
+    // Network error (server not reachable)
+    throw new ApiError('Server not reachable. Please try again later.', 0);
   }
 
-  // Nicht eingeloggt -> zur Login-Seite
+  // Not logged in -> go to login page
   if (response.status === 401 && redirectOn401) {
     window.location.href = '/login';
-    throw new ApiError('Bitte einloggen.', 401);
+    throw new ApiError('Please log in.', 401);
   }
 
-  // Leere Antwort (z. B. 204 nach DELETE)
+  // Empty response (e.g. 204 after DELETE)
   if (response.status === 204) return null;
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiError(data.error || 'Unbekannter Fehler', response.status, data.errors || {});
+    throw new ApiError(data.error || 'Unknown error', response.status, data.errors || {});
   }
   return data;
 }
 
-// Global verfügbar machen (kein Build-Schritt, daher keine ES-Module nötig)
+// Make globally available (no build step, so no ES modules needed)
 window.api = api;
 window.ApiError = ApiError;

@@ -1,66 +1,66 @@
 /**
  * db/seed.js
  * ----------
- * Standarddaten, die jeder Nutzer sieht (user_id = NULL):
- *   - vorgefertigte Kategorien für Einnahmen und Ausgaben
- *   - vorgefertigte Gruppen für Vermögenswerte
- * Nutzer können später zusätzlich eigene Kategorien/Gruppen anlegen.
+ * Default data every user sees (user_id = NULL):
+ *   - predefined categories for income and expenses
+ *   - predefined groups for assets
+ * Users can additionally create their own categories/groups later.
  *
- * Die Vergleichswerte (benchmark_spending) folgen in Meilenstein 4,
- * sobald die Zahlen aus der Destatis-Quelle übernommen sind.
+ * The comparison values (benchmark_spending) follow in a later milestone,
+ * once the figures have been taken from the Destatis source.
  */
 
-// comparison_key verknüpft eine Ausgabenkategorie mit den Vergleichsdaten.
+// comparison_key links an expense category to the comparison data.
 const DEFAULT_EXPENSE_CATEGORIES = [
-  { name: 'Wohnen / Miete',           color: '#2563eb', comparison_key: 'housing' },
-  { name: 'Nebenkosten & Energie',    color: '#0891b2', comparison_key: 'energy' },
-  { name: 'Lebensmittel',             color: '#16a34a', comparison_key: 'food' },
-  { name: 'Restaurant / Café',        color: '#ca8a04', comparison_key: 'restaurants' },
-  { name: 'Mobilität',                color: '#9333ea', comparison_key: 'transport' },
-  { name: 'Versicherungen',           color: '#475569', comparison_key: 'insurance' },
-  { name: 'Kommunikation / Internet', color: '#0d9488', comparison_key: 'communication' },
-  { name: 'Freizeit & Kultur',        color: '#db2777', comparison_key: 'leisure' },
-  { name: 'Gesundheit',               color: '#dc2626', comparison_key: 'health' },
-  { name: 'Kleidung',                 color: '#ea580c', comparison_key: 'clothing' },
-  { name: 'Bildung',                  color: '#4f46e5', comparison_key: 'education' },
-  { name: 'Abos',                     color: '#7c3aed', comparison_key: 'leisure' },
-  { name: 'Urlaub',                   color: '#0284c7', comparison_key: 'leisure' },
-  { name: 'Sonstiges',                color: '#64748b', comparison_key: 'other' },
+  { name: 'Housing / Rent',          color: '#2563eb', comparison_key: 'housing' },
+  { name: 'Utilities & Energy',      color: '#0891b2', comparison_key: 'energy' },
+  { name: 'Groceries',               color: '#16a34a', comparison_key: 'food' },
+  { name: 'Restaurants / Cafés',     color: '#ca8a04', comparison_key: 'restaurants' },
+  { name: 'Transport',               color: '#9333ea', comparison_key: 'transport' },
+  { name: 'Insurance',               color: '#475569', comparison_key: 'insurance' },
+  { name: 'Phone / Internet',        color: '#0d9488', comparison_key: 'communication' },
+  { name: 'Leisure & Culture',       color: '#db2777', comparison_key: 'leisure' },
+  { name: 'Health',                  color: '#dc2626', comparison_key: 'health' },
+  { name: 'Clothing',                color: '#ea580c', comparison_key: 'clothing' },
+  { name: 'Education',               color: '#4f46e5', comparison_key: 'education' },
+  { name: 'Subscriptions',           color: '#7c3aed', comparison_key: 'leisure' },
+  { name: 'Holidays',                color: '#0284c7', comparison_key: 'leisure' },
+  { name: 'Other',                   color: '#64748b', comparison_key: 'other' },
 ];
 
 const DEFAULT_INCOME_CATEGORIES = [
-  { name: 'Gehalt',                       color: '#16a34a' },
-  { name: 'Nebenjob',                     color: '#65a30d' },
-  { name: 'Kapitalerträge',               color: '#0891b2' },
-  { name: 'Mieteinnahmen',                color: '#2563eb' },
-  { name: 'Kindergeld / Sozialleistungen', color: '#9333ea' },
-  { name: 'Geschenke',                    color: '#db2777' },
-  { name: 'Sonstiges',                    color: '#64748b' },
+  { name: 'Salary',                 color: '#16a34a' },
+  { name: 'Side job',               color: '#65a30d' },
+  { name: 'Investment income',      color: '#0891b2' },
+  { name: 'Rental income',          color: '#2563eb' },
+  { name: 'Child / social benefits', color: '#9333ea' },
+  { name: 'Gifts',                  color: '#db2777' },
+  { name: 'Other',                  color: '#64748b' },
 ];
 
-// expected_return_pct = angenommene jährliche Wertentwicklung (änderbar)
+// expected_return_pct = assumed yearly growth (changeable)
 const DEFAULT_ASSET_GROUPS = [
-  { name: 'Immobilien',         color: '#2563eb', expected_return_pct: 2 },
-  { name: 'Aktien / ETFs',      color: '#16a34a', expected_return_pct: 6 },
-  { name: 'Edelmetalle',        color: '#ca8a04', expected_return_pct: 3 },
-  { name: 'Krypto',             color: '#9333ea', expected_return_pct: 0 },
-  { name: 'Anleihen',           color: '#0891b2', expected_return_pct: 2.5 },
-  { name: 'Bargeld / Tagesgeld', color: '#64748b', expected_return_pct: 1.5 },
-  { name: 'Sonstiges',          color: '#94a3b8', expected_return_pct: 0 },
+  { name: 'Real estate',      color: '#2563eb', expected_return_pct: 2 },
+  { name: 'Stocks / ETFs',    color: '#16a34a', expected_return_pct: 6 },
+  { name: 'Precious metals',  color: '#ca8a04', expected_return_pct: 3 },
+  { name: 'Crypto',           color: '#9333ea', expected_return_pct: 0 },
+  { name: 'Bonds',            color: '#0891b2', expected_return_pct: 2.5 },
+  { name: 'Cash / Savings',   color: '#64748b', expected_return_pct: 1.5 },
+  { name: 'Other',            color: '#94a3b8', expected_return_pct: 0 },
 ];
 
 /**
- * Fügt die Standarddaten ein – aber nur, wenn noch keine vorhanden sind.
- * Dadurch kann seed() bei jedem Serverstart gefahrlos aufgerufen werden.
+ * Inserts the default data – but only if none exists yet.
+ * This makes it safe to call seed() on every server start.
  * @param {import('@libsql/client').Client} db
  */
 async function seed(db) {
   const { rows } = await db.execute(
     'SELECT COUNT(*) AS n FROM categories WHERE user_id IS NULL'
   );
-  if (Number(rows[0].n) > 0) return; // bereits befüllt
+  if (Number(rows[0].n) > 0) return; // already seeded
 
-  // Alle Inserts als eine Transaktion (batch) -> ganz oder gar nicht
+  // All inserts as one transaction (batch) -> all or nothing
   const statements = [
     ...DEFAULT_EXPENSE_CATEGORIES.map((c) => ({
       sql: 'INSERT INTO categories (user_id, kind, name, color, comparison_key) VALUES (NULL, ?, ?, ?, ?)',
@@ -76,7 +76,7 @@ async function seed(db) {
     })),
   ];
   await db.batch(statements, 'write');
-  console.log('[seed] Standard-Kategorien und Asset-Gruppen angelegt');
+  console.log('[seed] Default categories and asset groups created');
 }
 
 module.exports = { seed };

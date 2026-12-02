@@ -1,11 +1,11 @@
 /**
  * server.js
  * ---------
- * Einstiegspunkt von FinanceHelper.
- *   - lädt Umgebungsvariablen aus .env
- *   - konfiguriert Express (Sicherheits-Header, JSON, statische Dateien)
- *   - bindet die API-Routen unter /api ein
- *   - initialisiert die Datenbank und startet den Server
+ * Entry point of FinanceHelper.
+ *   - loads environment variables from .env
+ *   - configures Express (security headers, JSON parsing, static files)
+ *   - mounts the API routes under /api
+ *   - initialises the database and starts the server
  */
 require('dotenv').config();
 
@@ -20,8 +20,8 @@ const PORT = process.env.PORT || 3000;
 
 // ---------- Middleware ----------
 
-// Sicherheits-Header. Chart.js wird später von cdn.jsdelivr.net geladen,
-// deshalb ist diese Quelle für Skripte zusätzlich erlaubt.
+// Security headers. Chart.js will later be loaded from cdn.jsdelivr.net,
+// so that source is additionally allowed for scripts.
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -32,16 +32,16 @@ app.use(
   })
 );
 
-// Request-Body als JSON lesen (max. 100 kB reicht für Formulare)
+// Parse request bodies as JSON (100 kB is plenty for forms)
 app.use(express.json({ limit: '100kb' }));
 
-// Statische Dateien (HTML, CSS, JS) aus public/ ausliefern.
-// extensions: ['html'] erlaubt auch URLs ohne Endung, z. B. /dashboard
+// Serve static files (HTML, CSS, JS) from public/.
+// extensions: ['html'] also allows URLs without extension, e.g. /dashboard
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-// ---------- API-Routen ----------
+// ---------- API routes ----------
 
-// Einfacher Gesundheitscheck (auch für Render nützlich): prüft die DB-Verbindung
+// Simple health check (also useful for Render): verifies the DB connection
 app.get('/api/health', async (req, res, next) => {
   try {
     await db.execute('SELECT 1');
@@ -51,34 +51,34 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
-// Weitere Routen folgen in den nächsten Meilensteinen, z. B.:
+// More routes follow in the next milestones, e.g.:
 // app.use('/api/auth', require('./routes/auth'));
 
-// Unbekannte API-Pfade -> 404 als JSON (statt HTML-Fehlerseite)
+// Unknown API paths -> 404 as JSON (instead of an HTML error page)
 app.use('/api', (req, res) => {
-  res.status(404).json({ error: 'Endpunkt nicht gefunden' });
+  res.status(404).json({ error: 'Endpoint not found' });
 });
 
-// ---------- Zentrale Fehlerbehandlung ----------
-// Fängt alle Fehler ab, damit die App nie mit einem Stacktrace abstürzt.
+// ---------- Central error handling ----------
+// Catches all errors so the app never crashes with a stack trace.
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  // Ungültiges JSON im Request-Body -> 400 statt 500
+  // Invalid JSON in the request body -> 400 instead of 500
   if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({ error: 'Ungültiges JSON im Request' });
+    return res.status(400).json({ error: 'Invalid JSON in request' });
   }
   console.error(err);
-  res.status(500).json({ error: 'Interner Serverfehler' });
+  res.status(500).json({ error: 'Internal server error' });
 });
 
 // ---------- Start ----------
 initDatabase()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`FinanceHelper läuft auf http://localhost:${PORT}`);
+      console.log(`FinanceHelper running at http://localhost:${PORT}`);
     });
   })
   .catch((err) => {
-    console.error('Datenbank konnte nicht initialisiert werden:', err);
+    console.error('Database could not be initialised:', err);
     process.exit(1);
   });
