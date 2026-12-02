@@ -12,11 +12,19 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
 const { initDatabase } = require('./db/init');
+const { checkAuthConfig } = require('./middleware/auth');
 const db = require('./db/connection');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// On Render the app runs behind a proxy. Trusting the first proxy lets
+// Express see the real client IP (needed for the login rate limit).
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 
 // ---------- Middleware ----------
 
@@ -35,6 +43,9 @@ app.use(
 // Parse request bodies as JSON (100 kB is plenty for forms)
 app.use(express.json({ limit: '100kb' }));
 
+// Read cookies (the login token is stored in an httpOnly cookie)
+app.use(cookieParser());
+
 // Serve static files (HTML, CSS, JS) from public/.
 // extensions: ['html'] also allows URLs without extension, e.g. /dashboard
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
@@ -51,8 +62,8 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
-// More routes follow in the next milestones, e.g.:
-// app.use('/api/auth', require('./routes/auth'));
+// Sign-up, login, logout, current user
+app.use('/api/auth', require('./routes/auth'));
 
 // Unknown API paths -> 404 as JSON (instead of an HTML error page)
 app.use('/api', (req, res) => {
@@ -72,6 +83,9 @@ app.use((err, req, res, next) => {
 });
 
 // ---------- Start ----------
+// Fail early if the login secret is missing in production
+checkAuthConfig();
+
 initDatabase()
   .then(() => {
     app.listen(PORT, () => {
