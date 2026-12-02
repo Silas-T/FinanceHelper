@@ -5,20 +5,27 @@
    ================================================================== */
 
 :root {
-  /* Colours */
-  --color-bg: #f5f7fb;
-  --color-surface: #ffffff;
-  --color-text: #1e293b;
-  --color-text-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-income: #16a34a;     /* income / positive */
-  --color-expense: #dc2626;    /* expenses / negative */
+  /* Colours – default scheme is blue/white.
+     Other colours are only used where they carry meaning
+     (green = income, red = expenses, yellow = warning). */
+  --color-bg: #f3f7fe;            /* very light blue page background */
+  --color-surface: #ffffff;       /* white cards, forms, tables */
+  --color-text: #0f2147;          /* dark navy text */
+  --color-text-muted: #5b6b8c;
+  --color-border: #dbe5f5;
+  --color-primary: #1d5fd8;       /* main blue for buttons and links */
+  --color-primary-hover: #174bb0;
+  --color-primary-soft: #e8f0fe;  /* light blue highlight background */
+  --color-income: #16a34a;        /* income / positive */
+  --color-expense: #dc2626;       /* expenses / negative */
   --color-warning: #ca8a04;
-  --color-nav-bg: #0f172a;
-  --color-nav-text: #cbd5e1;
+
+  /* Navigation: blue bar with white text */
+  --color-nav-bg: #1846a8;
+  --color-nav-text: #dbe7ff;
   --color-nav-active: #ffffff;
+  --color-nav-hover: #1f56c8;
+  --color-nav-border: #3a6bd1;
 
   /* Spacing (4 px grid) */
   --space-1: 4px;
@@ -30,7 +37,7 @@
 
   /* Misc */
   --radius: 10px;
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow: 0 1px 3px rgba(24, 70, 168, 0.08), 0 1px 2px rgba(24, 70, 168, 0.05);
   --nav-width: 240px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

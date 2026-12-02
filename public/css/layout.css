@@ -50,7 +50,7 @@
 
 .nav__toggle {
   background: none;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-nav-border);
   border-radius: 6px;
   color: var(--color-nav-active);
   font-size: 1.25rem;
@@ -82,12 +82,13 @@
   cursor: pointer;
 }
 .nav__links a:hover,
-.nav__links button:hover { background: #1e293b; color: var(--color-nav-active); }
+.nav__links button:hover { background: var(--color-nav-hover); color: var(--color-nav-active); }
 .nav__links a[aria-current="page"] {
-  background: var(--color-primary);
-  color: var(--color-nav-active);
+  background: var(--color-surface);
+  color: var(--color-nav-bg);
+  font-weight: 600;
 }
-.nav__divider { border-top: 1px solid #334155; margin: var(--space-2) 0; }
+.nav__divider { border-top: 1px solid var(--color-nav-border); margin: var(--space-2) 0; }
 
 /* ---------- Grid for cards ---------- */
 .grid {
