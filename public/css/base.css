@@ -93,3 +93,7 @@ a { color: var(--color-primary); }
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Elements with the "hidden" attribute must stay hidden, even if a class
+   such as .btn sets its own display value. */
+[hidden] { display: none !important; }

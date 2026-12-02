@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accounts – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body data-auth="required">
+  <div class="app">
+    <nav class="nav" id="app-nav" aria-label="Main navigation"></nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Accounts</h1>
+        <button class="btn" type="button" id="new-account-btn">+ New account</button>
+      </div>
+
+      <!-- Messages for actions on the list, e.g. "account archived" or a delete error -->
+      <div class="alert" id="page-alert" role="status" hidden></div>
+
+      <!-- Key figures of all active (not archived) accounts -->
+      <section class="grid grid--2 section" aria-label="Summary">
+        <div class="card">
+          <div class="card__label">Total balance</div>
+          <div class="card__value num" id="total-balance">–</div>
+        </div>
+        <div class="card">
+          <div class="card__label">Active accounts</div>
+          <div class="card__value num" id="account-count">–</div>
+        </div>
+      </section>
+
+      <!-- Form for creating and editing an account (hidden until needed) -->
+      <section class="card section" id="account-form-card" hidden aria-labelledby="account-form-title">
+        <h2 id="account-form-title">New account</h2>
+
+        <form id="account-form" class="form" novalidate>
+          <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="name">Account name</label>
+              <input id="name" name="name" type="text" maxlength="50" placeholder="e.g. Main account" aria-describedby="name-error" required>
+              <div class="form__error" id="name-error"></div>
+            </div>
+
+            <div class="form__field">
+              <label for="type">Type</label>
+              <!-- Options are loaded from GET /api/accounts/types -->
+              <select id="type" name="type" aria-describedby="type-error" required>
+                <option value="">Please choose…</option>
+              </select>
+              <div class="form__error" id="type-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="bank_name">Bank <span class="muted">(optional)</span></label>
+              <input id="bank_name" name="bank_name" type="text" maxlength="60" placeholder="e.g. Sparkasse" aria-describedby="bank_name-error">
+              <div class="form__error" id="bank_name-error"></div>
+            </div>
+
+            <div class="form__field">
+              <label for="iban_last4">Last 4 digits of the IBAN <span class="muted">(optional)</span></label>
+              <input id="iban_last4" name="iban_last4" type="text" inputmode="numeric" maxlength="4" placeholder="1234" aria-describedby="iban_last4-hint iban_last4-error">
+              <div class="form__hint" id="iban_last4-hint">Only to tell your accounts apart – never enter the full IBAN.</div>
+              <div class="form__error" id="iban_last4-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <!-- Field name differs from the API (euros instead of cents); the page script converts it -->
+              <label for="opening_balance">Opening balance (€)</label>
+              <input id="opening_balance" name="opening_balance" type="text" inputmode="decimal" placeholder="1500.00" aria-describedby="opening_balance-hint opening_balance-error" required>
+              <div class="form__hint" id="opening_balance-hint">Balance on the start date below. Use a minus sign if the account is overdrawn.</div>
+              <div class="form__error" id="opening_balance-error"></div>
+            </div>
+
+            <div class="form__field">
+              <label for="opening_date">Start date</label>
+              <input id="opening_date" name="opening_date" type="date" aria-describedby="opening_date-hint opening_date-error" required>
+              <div class="form__hint" id="opening_date-hint">Transactions from this day on change the balance.</div>
+              <div class="form__error" id="opening_date-error"></div>
+            </div>
+          </div>
+
+          <div class="form__actions">
+            <button class="btn" type="submit" id="account-submit">Create account</button>
+            <button class="btn btn--secondary" type="button" id="account-cancel">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Active accounts -->
+      <section aria-label="Your accounts">
+        <div class="grid grid--3" id="account-list"></div>
+        <p class="empty" id="account-empty" hidden>
+          You have no accounts yet. Create your first account to start tracking your money.
+        </p>
+      </section>
+
+      <!-- Archived accounts (collapsed) -->
+      <details class="archived section" id="archived-section" hidden>
+        <summary>Archived accounts (<span id="archived-count">0</span>)</summary>
+        <div class="grid grid--3" id="archived-list"></div>
+      </details>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/format.js"></script>
+  <script src="/js/formValidation.js"></script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/pages/accounts.js"></script>
+</body>
+</html>
