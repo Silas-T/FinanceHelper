@@ -155,3 +155,16 @@
 @media (max-width: 599px) {
   .auth-wrapper { margin-top: var(--space-6); }
 }
+
+/* Protected pages stay invisible until auth.js has confirmed the login,
+   so logged-out visitors never see a flash of the app. */
+body[data-auth="required"]:not(.auth-ready) .app { visibility: hidden; }
+
+/* "Logged in as …" line in the navigation */
+.nav__user {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.85rem;
+  color: var(--color-nav-text);
+  overflow-wrap: anywhere;
+}
+.nav__user:empty { display: none; }

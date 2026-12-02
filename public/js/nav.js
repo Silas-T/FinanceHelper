@@ -7,6 +7,9 @@
  * Usage in an HTML page:
  *   <nav class="nav" id="app-nav"></nav>
  *   <script src="/js/nav.js"></script>
+ *
+ * Also contains the logout button and shows the name of the logged-in user
+ * (provided by auth.js via the "auth:ready" event).
  */
 
 // Menu items in the order they appear in the menu.
@@ -38,6 +41,9 @@ function renderNav() {
     </div>
     <ul class="nav__links" id="nav-links">
       ${links}
+      <li class="nav__divider" role="separator"></li>
+      <li class="nav__user" id="nav-user"></li>
+      <li><button type="button" id="logout-btn">Log out</button></li>
     </ul>`;
 
   // Open/close the burger menu on phones
@@ -46,6 +52,28 @@ function renderNav() {
     const open = nav.classList.toggle('nav--open');
     toggle.setAttribute('aria-expanded', String(open));
   });
+
+  // Log out: the server deletes the login cookie, then go to the start page
+  nav.querySelector('#logout-btn').addEventListener('click', async () => {
+    try {
+      await window.api('/auth/logout', { method: 'POST', redirectOn401: false });
+    } catch {
+      /* Go to the start page anyway – the next protected page checks again */
+    }
+    window.location.href = '/';
+  });
 }
+
+/** Shows "Logged in as <name>" once auth.js knows the user */
+function showUserName(user) {
+  const slot = document.getElementById('nav-user');
+  if (!slot || !user) return;
+  slot.textContent = 'Logged in as ';
+  const name = document.createElement('strong');
+  name.textContent = user.display_name; // textContent: user input is never parsed as HTML
+  slot.appendChild(name);
+}
+
+document.addEventListener('auth:ready', (event) => showUserName(event.detail));
 
 document.addEventListener('DOMContentLoaded', renderNav);

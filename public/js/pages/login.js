@@ -9,6 +9,15 @@
     window.formValidation;
   const form = document.getElementById('login-form');
 
+  /**
+   * Page to open after login: the "next" parameter set by api.js, but only
+   * if it is a path on this site ("/..." and not "//other-site.com").
+   */
+  function targetAfterLogin() {
+    const next = new URLSearchParams(window.location.search).get('next');
+    return next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+  }
+
   clearErrorOnInput(form);
 
   form.addEventListener('submit', async (event) => {
@@ -33,7 +42,7 @@
     try {
       // redirectOn401: false – a 401 here means "wrong password", not "session expired"
       await window.api('/auth/login', { method: 'POST', body: data, redirectOn401: false });
-      window.location.href = '/dashboard';
+      window.location.href = targetAfterLogin();
     } catch (err) {
       showApiError(form, err);
       form.password.value = ''; // never leave a wrong password in the field
