@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+  <!-- Skeleton of every app page: navigation on the left (top on phones) + content -->
+  <div class="app">
+    <nav class="nav" id="app-nav" aria-label="Main navigation"></nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+      </div>
+
+      <!-- Key figure cards (values will be loaded from the API in a later milestone) -->
+      <section class="grid grid--4" aria-label="Key figures">
+        <div class="card"><div class="card__label">Net worth</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Account balances</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Assets</div><div class="card__value num">–</div></div>
+        <div class="card"><div class="card__label">Outstanding loans</div><div class="card__value num negative">–</div></div>
+      </section>
+
+      <p class="empty">The dashboard will be filled with data in a later milestone.</p>
+    </main>
+  </div>
+
+  <!-- Shared scripts: API helper, formatting, navigation -->
+  <script src="/js/api.js"></script>
+  <script src="/js/format.js"></script>
+  <script src="/js/nav.js"></script>
+</body>
+</html>

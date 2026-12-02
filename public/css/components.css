@@ -1,0 +1,130 @@
+/* ==================================================================
+   components.css – reusable building blocks:
+   cards, buttons, forms (incl. error display), tables, alerts
+   ================================================================== */
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-4);
+}
+.card__label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+.card__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--color-primary);
+  color: #fff;
+  min-height: 44px;            /* easy to tap on phones */
+}
+.btn:hover { background: var(--color-primary-hover); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn--secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.btn--secondary:hover { background: var(--color-bg); }
+
+.btn--danger { background: var(--color-expense); }
+.btn--danger:hover { background: #b91c1c; }
+
+.btn--small { padding: var(--space-1) var(--space-3); min-height: 32px; font-size: 0.9rem; }
+
+/* ---------- Forms ---------- */
+.form { display: grid; gap: var(--space-4); }
+
+.form__field { display: grid; gap: var(--space-1); }
+
+.form__field label { font-weight: 600; font-size: 0.95rem; }
+
+.form__field input,
+.form__field select,
+.form__field textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--color-surface);
+  min-height: 44px;
+}
+.form__field input:focus,
+.form__field select:focus,
+.form__field textarea:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+/* Error state: red border + message below the field */
+.form__field--error input,
+.form__field--error select,
+.form__field--error textarea { border-color: var(--color-expense); }
+
+.form__error {
+  color: var(--color-expense);
+  font-size: 0.85rem;
+  min-height: 1em;
+}
+
+.form__hint { color: var(--color-text-muted); font-size: 0.85rem; }
+
+/* ---------- Alert boxes ---------- */
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border-radius: 8px;
+  border: 1px solid;
+}
+.alert--error   { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.alert--success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.alert[hidden]  { display: none; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; }   /* wide tables scroll horizontally on phones */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+.table th { font-size: 0.85rem; color: var(--color-text-muted); font-weight: 600; }
+.table td.num, .table th.num { text-align: right; }
+
+/* ---------- Chart container ---------- */
+/* Fixed height so Chart.js scales cleanly with maintainAspectRatio:false */
+.chart-box {
+  position: relative;
+  height: 280px;
+}
+
+/* ---------- Empty state ---------- */
+.empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: var(--space-8) var(--space-4);
+}

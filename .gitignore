@@ -1,0 +1,13 @@
+# Dependencies (installed via "npm install")
+node_modules/
+
+# Local environment variables with secrets – never commit!
+.env
+
+# Local SQLite database (data stays local, does not belong in the repo)
+data/*.db
+data/*.db-*
+
+# Logs / system files
+npm-debug.log*
+.DS_Store

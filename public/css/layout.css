@@ -1,0 +1,151 @@
+/* ==================================================================
+   layout.css – page structure, navigation and responsive grid
+   Mobile-first: base rules target phones, @media rules extend the
+   layout for larger screens (600 px tablet, 900 px laptop).
+   ================================================================== */
+
+/* ---------- Skeleton of the app pages ---------- */
+.app {
+  min-height: 100vh;
+}
+
+.main {
+  padding: var(--space-4);
+  max-width: 1200px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.page-header h1 { margin: 0; }
+
+/* ---------- Navigation ---------- */
+/* Phone: top bar with burger button, menu expands below it */
+.nav {
+  background: var(--color-nav-bg);
+  color: var(--color-nav-text);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nav__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+
+.nav__brand {
+  color: var(--color-nav-active);
+  font-weight: 700;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.nav__toggle {
+  background: none;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  color: var(--color-nav-active);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+
+.nav__links {
+  display: none;            /* collapsed by default on phones */
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-3);
+}
+.nav--open .nav__links { display: block; }
+
+.nav__links a,
+.nav__links button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 6px;
+  color: var(--color-nav-text);
+  text-decoration: none;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+.nav__links a:hover,
+.nav__links button:hover { background: #1e293b; color: var(--color-nav-active); }
+.nav__links a[aria-current="page"] {
+  background: var(--color-primary);
+  color: var(--color-nav-active);
+}
+.nav__divider { border-top: 1px solid #334155; margin: var(--space-2) 0; }
+
+/* ---------- Grid for cards ---------- */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;           /* phone: one column */
+}
+
+/* ---------- Tablet from 600 px ---------- */
+@media (min-width: 600px) {
+  .main { padding: var(--space-6); }
+  .grid--2, .grid--3, .grid--4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Laptop from 900 px: fixed sidebar on the left ---------- */
+@media (min-width: 900px) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--nav-width) 1fr;
+  }
+  .nav {
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .nav__toggle { display: none; }
+  .nav__links { display: block; }
+  .main { padding: var(--space-8); }
+  .grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .grid--4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- Public pages (landing, login) ---------- */
+.public-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  background: var(--color-nav-bg);
+}
+.public-header .nav__brand { font-size: 1.25rem; }
+
+.hero {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+.hero h1 { font-size: 2rem; }
+.hero p { font-size: 1.1rem; color: var(--color-text-muted); }
+
+.features {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-8);
+}
+
+.auth-wrapper {
+  max-width: 420px;
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-4);
+}

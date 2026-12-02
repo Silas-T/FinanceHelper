@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinanceHelper – Your finances at a glance</title>
+  <meta name="description" content="Track and analyse income, expenses, assets and loans in one place.">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+  <!-- Public header (no app navigation, since the user is not logged in yet) -->
+  <header class="public-header">
+    <a class="nav__brand" href="/">FinanceHelper</a>
+    <a class="btn btn--secondary btn--small" href="/login">Log in</a>
+  </header>
+
+  <main>
+    <!-- Hero section -->
+    <section class="hero">
+      <h1>Your finances. One overview.</h1>
+      <p>
+        FinanceHelper shows you where your money comes from, what you spend it on
+        and how your net worth develops – including a forecast for the coming years.
+      </p>
+      <a class="btn" href="/register">Sign up for free</a>
+      <a class="btn btn--secondary" href="/login">I already have an account</a>
+    </section>
+
+    <!-- Feature overview -->
+    <section class="features" aria-label="Features">
+      <div class="grid grid--3">
+        <article class="card">
+          <h3>Accounts &amp; transactions</h3>
+          <p class="muted">Multiple bank accounts, one-off and recurring payments such as salary, rent or insurance.</p>
+        </article>
+        <article class="card">
+          <h3>Spending analysis</h3>
+          <p class="muted">Expenses by category, trends over time and a comparison with the average of your income bracket.</p>
+        </article>
+        <article class="card">
+          <h3>Assets &amp; loans</h3>
+          <p class="muted">Track real estate, stocks, precious metals and loans – with net worth history and forecast.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
