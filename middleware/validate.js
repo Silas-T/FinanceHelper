@@ -64,6 +64,37 @@ function parseId(value) {
   return /^[1-9]\d{0,15}$/.test(String(value)) ? Number(value) : null;
 }
 
+/** true if value is a real calendar date in the form "YYYY-MM-DD" (e.g. not 2026-02-30) */
+function isValidIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+/** Today's date (server clock, UTC) as "YYYY-MM-DD" */
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * true if the ISO date is not in the future.
+ * One day of tolerance: the server runs on UTC, so shortly after midnight in
+ * Germany the user's "today" is still "tomorrow" for the server.
+ */
+function isNotInFuture(isoDate) {
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return isoDate <= tomorrow;
+}
+
+/**
+ * true if value is a whole number of cents within a sane range
+ * (±10 billion euros). Negative values are allowed, e.g. an overdrawn account.
+ */
+function isValidCents(value) {
+  return Number.isInteger(value) && Math.abs(value) <= 1e12;
+}
+
 /** true if the errors object contains at least one entry */
 function hasErrors(errors) {
   return Object.keys(errors).length > 0;
@@ -83,6 +114,10 @@ module.exports = {
   isValidPassword,
   isHexColor,
   parseId,
+  isValidIsoDate,
+  todayIso,
+  isNotInFuture,
+  isValidCents,
   hasErrors,
   sendValidationErrors,
 };

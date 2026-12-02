@@ -17,19 +17,21 @@ const path = require('node:path');
 
 /**
  * Starts a server on a random port and waits until /api/health answers.
- * @returns {Promise<{ request: Function, stop: Function, base: string }>}
+ * @returns {Promise<{ request: Function, stop: Function, base: string, dbUrl: string }>}
+ *   dbUrl lets a test write rows directly (e.g. transactions before their API exists)
  */
 async function startTestServer() {
   const port = 3100 + Math.floor(Math.random() * 5000);
   const base = `http://localhost:${port}/api`;
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'financehelper-test-'));
+  const dbUrl = `file:${path.join(tmpDir, 'test.db')}`;
 
   const child = spawn(process.execPath, ['server.js'], {
     cwd: path.join(__dirname, '..', '..'),
     env: {
       ...process.env,
       PORT: String(port),
-      DATABASE_URL: `file:${path.join(tmpDir, 'test.db')}`,
+      DATABASE_URL: dbUrl,
       JWT_SECRET: 'test-secret',
       NODE_ENV: 'test',
     },
@@ -69,7 +71,7 @@ async function startTestServer() {
   for (let i = 0; i < 100; i++) {
     try {
       const res = await fetch(`${base}/health`);
-      if (res.ok) return { request, stop, base };
+      if (res.ok) return { request, stop, base, dbUrl };
     } catch {
       /* server not up yet */
     }
