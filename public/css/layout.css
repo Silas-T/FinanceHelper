@@ -150,3 +150,8 @@
   margin: var(--space-8) auto;
   padding: 0 var(--space-4);
 }
+
+/* Small top margin on phones so the login card does not stick to the header */
+@media (max-width: 599px) {
+  .auth-wrapper { margin-top: var(--space-6); }
+}

@@ -128,3 +128,16 @@
   color: var(--color-text-muted);
   padding: var(--space-8) var(--space-4);
 }
+
+/* ---------- Full-width button (e.g. login / sign-up forms) ---------- */
+.btn--block { display: block; width: 100%; }
+
+/* ---------- Login / sign-up card ---------- */
+.auth-card h1 { margin-bottom: var(--space-2); }
+.auth-card > p.muted { margin-bottom: var(--space-6); }
+
+.auth-switch {
+  margin: var(--space-6) 0 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
