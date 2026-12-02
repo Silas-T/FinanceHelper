@@ -51,6 +51,19 @@ function isValidPassword(value) {
   return typeof value === 'string' && value.length >= 8 && value.length <= 72 && /\d/.test(value);
 }
 
+/** true if value is a colour in the form "#1d5fd8" */
+function isHexColor(value) {
+  return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
+/**
+ * Converts a URL parameter like req.params.id into a positive integer.
+ * Returns null for anything else ("abc", "-1", "1.5"), so routes can answer 404.
+ */
+function parseId(value) {
+  return /^[1-9]\d{0,15}$/.test(String(value)) ? Number(value) : null;
+}
+
 /** true if the errors object contains at least one entry */
 function hasErrors(errors) {
   return Object.keys(errors).length > 0;
@@ -68,6 +81,8 @@ module.exports = {
   isValidEmail,
   normaliseEmail,
   isValidPassword,
+  isHexColor,
+  parseId,
   hasErrors,
   sendValidationErrors,
 };

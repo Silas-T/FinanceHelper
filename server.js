@@ -65,6 +65,9 @@ app.get('/api/health', async (req, res, next) => {
 // Sign-up, login, logout, current user
 app.use('/api/auth', require('./routes/auth'));
 
+// Income and expense categories (defaults + user-defined)
+app.use('/api/categories', require('./routes/categories'));
+
 // Unknown API paths -> 404 as JSON (instead of an HTML error page)
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Endpoint not found' });
