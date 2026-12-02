@@ -18,6 +18,7 @@
 // page (e.g. "Accounts" with the accounts page).
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard' },
+  { href: '/accounts', label: 'Accounts' },
 ];
 
 function renderNav() {

@@ -141,3 +141,58 @@
   text-align: center;
   color: var(--color-text-muted);
 }
+
+/* ---------- Spacing between page sections ---------- */
+.section { margin-bottom: var(--space-6); }
+.small { font-size: 0.85rem; }
+
+/* ---------- Form layout: two fields side by side from tablet width ---------- */
+.form__row { display: grid; gap: var(--space-4); }
+@media (min-width: 600px) {
+  .form__row { grid-template-columns: 1fr 1fr; }
+}
+.form__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* ---------- Small label, e.g. the account type ---------- */
+.badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Buttons at the bottom of a card ---------- */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* ---------- Account cards ---------- */
+.account-card { display: flex; flex-direction: column; }
+.account-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.account-card__name { margin: 0; overflow-wrap: anywhere; }
+.account-card__details { margin-bottom: var(--space-2); font-size: 0.9rem; }
+.account-card .card__value { margin-bottom: var(--space-1); }
+.account-card .card-actions { margin-top: auto; padding-top: var(--space-3); }
+.account-card--archived { opacity: 0.75; background: var(--color-bg); }
+
+/* ---------- Collapsible "archived" list ---------- */
+.archived { margin-top: var(--space-6); }
+.archived summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: var(--space-4);
+}
