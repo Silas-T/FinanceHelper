@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body data-auth="guest">
+  <header class="public-header">
+    <a class="nav__brand" href="/">FinanceHelper</a>
+    <a class="btn btn--secondary btn--small" href="/register">Sign up</a>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="card auth-card">
+      <h1>Log in</h1>
+      <p class="muted">Welcome back! Log in to see your finances.</p>
+
+      <!-- novalidate: we show our own, clearer error messages instead of the browser bubbles -->
+      <form id="login-form" class="form" novalidate>
+        <!-- General messages, e.g. "Email or password is incorrect." -->
+        <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+
+        <div class="form__field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error" required>
+          <div class="form__error" id="email-error"></div>
+        </div>
+
+        <div class="form__field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-error" required>
+          <div class="form__error" id="password-error"></div>
+        </div>
+
+        <button class="btn btn--block" type="submit">Log in</button>
+      </form>
+
+      <p class="auth-switch">No account yet? <a href="/register">Sign up</a></p>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/formValidation.js"></script>
+  <script src="/js/pages/login.js"></script>
+</body>
+</html>

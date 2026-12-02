@@ -37,9 +37,11 @@ async function api(path, { method = 'GET', body, redirectOn401 = true } = {}) {
     throw new ApiError('Server not reachable. Please try again later.', 0);
   }
 
-  // Not logged in -> go to login page
+  // Not logged in -> go to login page and remember the current page,
+  // so the user comes back here after logging in
   if (response.status === 401 && redirectOn401) {
-    window.location.href = '/login';
+    const next = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.href = '/login?next=' + next;
     throw new ApiError('Please log in.', 401);
   }
 

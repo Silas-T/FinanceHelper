@@ -13,8 +13,17 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
 - **Net worth history** over selectable periods and a **forecast** for the coming years
 - Predefined categories and groups plus user-defined ones
 
-> Status: milestone 1 (project foundation) is done. The full plan and the work split are in
-> [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
+> Status: project foundation and user accounts (sign-up, login, logout, protected pages) are
+> done. The full plan and the work split are in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
+
+## What already works
+
+- Sign up with name, email, password and optional income bracket
+- Log in / log out; passwords are stored as bcrypt hashes, the login is kept in an
+  httpOnly cookie for 7 days
+- Clear error messages below each form field (checked in the browser and on the server)
+- App pages are only reachable when logged in; after login you return to the page you wanted
+- Responsive blue/white layout with sidebar (laptop) and burger menu (phone)
 
 ## Tech stack
 
@@ -48,7 +57,7 @@ restarts.
 Other commands:
 
 - `npm start` – start the server without auto-reload (production)
-- `npm test` – run the tests for the calculation logic
+- `npm test` – run the automated tests (starts the server with a temporary database)
 
 ## Project structure
 
@@ -56,7 +65,8 @@ Other commands:
 server.js        Entry point (Express app)
 db/              Database connection, schema (schema.sql), initialisation, default data
 routes/          API endpoints per resource (/api/...)
-middleware/      Login check and validation helpers
+middleware/      Login check (auth.js) and validation helpers (validate.js)
+config/          Shared constants (e.g. income brackets)
 services/        Calculation logic (recurring transactions, loans, forecast)
 public/          Frontend: HTML pages, css/, js/ (shared helpers + one script per page)
 tests/           Tests using Node's built-in test runner

@@ -50,7 +50,7 @@
 
 .nav__toggle {
   background: none;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-nav-border);
   border-radius: 6px;
   color: var(--color-nav-active);
   font-size: 1.25rem;
@@ -82,12 +82,13 @@
   cursor: pointer;
 }
 .nav__links a:hover,
-.nav__links button:hover { background: #1e293b; color: var(--color-nav-active); }
+.nav__links button:hover { background: var(--color-nav-hover); color: var(--color-nav-active); }
 .nav__links a[aria-current="page"] {
-  background: var(--color-primary);
-  color: var(--color-nav-active);
+  background: var(--color-surface);
+  color: var(--color-nav-bg);
+  font-weight: 600;
 }
-.nav__divider { border-top: 1px solid #334155; margin: var(--space-2) 0; }
+.nav__divider { border-top: 1px solid var(--color-nav-border); margin: var(--space-2) 0; }
 
 /* ---------- Grid for cards ---------- */
 .grid {
@@ -149,3 +150,21 @@
   margin: var(--space-8) auto;
   padding: 0 var(--space-4);
 }
+
+/* Small top margin on phones so the login card does not stick to the header */
+@media (max-width: 599px) {
+  .auth-wrapper { margin-top: var(--space-6); }
+}
+
+/* Protected pages stay invisible until auth.js has confirmed the login,
+   so logged-out visitors never see a flash of the app. */
+body[data-auth="required"]:not(.auth-ready) .app { visibility: hidden; }
+
+/* "Logged in as …" line in the navigation */
+.nav__user {
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.85rem;
+  color: var(--color-nav-text);
+  overflow-wrap: anywhere;
+}
+.nav__user:empty { display: none; }

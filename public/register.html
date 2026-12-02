@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body data-auth="guest">
+  <header class="public-header">
+    <a class="nav__brand" href="/">FinanceHelper</a>
+    <a class="btn btn--secondary btn--small" href="/login">Log in</a>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="card auth-card">
+      <h1>Create your account</h1>
+      <p class="muted">It only takes a minute. All fields except the income bracket are required.</p>
+
+      <form id="register-form" class="form" novalidate>
+        <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+
+        <div class="form__field">
+          <label for="display_name">Name</label>
+          <input id="display_name" name="display_name" type="text" autocomplete="name" maxlength="60" aria-describedby="display_name-error" required>
+          <div class="form__error" id="display_name-error"></div>
+        </div>
+
+        <div class="form__field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-error" required>
+          <div class="form__error" id="email-error"></div>
+        </div>
+
+        <div class="form__field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" maxlength="72" aria-describedby="password-hint password-error" required>
+          <div class="form__hint" id="password-hint">At least 8 characters, including one digit.</div>
+          <div class="form__error" id="password-error"></div>
+        </div>
+
+        <div class="form__field">
+          <label for="password_confirm">Repeat password</label>
+          <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" maxlength="72" aria-describedby="password_confirm-error" required>
+          <div class="form__error" id="password_confirm-error"></div>
+        </div>
+
+        <div class="form__field">
+          <label for="income_bracket">Monthly net household income <span class="muted">(optional)</span></label>
+          <!-- Options are loaded from the server (GET /api/auth/income-brackets) -->
+          <select id="income_bracket" name="income_bracket" aria-describedby="income_bracket-hint income_bracket-error">
+            <option value="">Prefer not to say</option>
+          </select>
+          <div class="form__hint" id="income_bracket-hint">Used to compare your spending with similar households. You can change it later.</div>
+          <div class="form__error" id="income_bracket-error"></div>
+        </div>
+
+        <button class="btn btn--block" type="submit">Create account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/formValidation.js"></script>
+  <script src="/js/pages/register.js"></script>
+</body>
+</html>
