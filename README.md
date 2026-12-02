@@ -13,8 +13,8 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
 - **Net worth history** over selectable periods and a **forecast** for the coming years
 - Predefined categories and groups plus user-defined ones
 
-> Status: project foundation and user accounts (sign-up, login, logout, protected pages) are
-> done. The full plan and the work split are in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
+> Status: project foundation, user accounts (sign-up, login, logout, protected pages),
+> categories and bank accounts are done. The full plan and the work split are in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
 
 ## What already works
 
@@ -23,6 +23,9 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
   httpOnly cookie for 7 days
 - Clear error messages below each form field (checked in the browser and on the server)
 - App pages are only reachable when logged in; after login you return to the page you wanted
+- Bank accounts: create, edit, archive/restore and delete (only without transactions), with the
+  current balance per account and the total of all active accounts
+- Categories API with predefined income/expense categories and user-defined ones
 - Responsive blue/white layout with sidebar (laptop) and burger menu (phone)
 
 ## Tech stack

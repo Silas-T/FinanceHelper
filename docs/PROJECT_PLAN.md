@@ -207,6 +207,11 @@ sign-up/login/logout API with tests, login and sign-up pages, protected pages). 
 still a placeholder until F7. Implementation notes: `bcryptjs` is used instead of `bcrypt` (pure
 JavaScript, no native build on Render); `npm test` runs all `*.test.js` files.
 
+**Update:** F2 (categories API) and F3 (accounts API + page) are done. Account changes use
+`PATCH /api/accounts/:id { archived }` for archiving. `services/balances.js` currently counts
+one-off transactions; once B's `services/recurrence.js` (F5) exists, recurring transactions are
+added there (F3 part 3). Tests: 25 API tests in `tests/` (auth, categories, accounts).
+
 ---
 
 ## 11. Phase 1: core features
@@ -255,13 +260,13 @@ so both have backend and frontend commits.
 - **Commits:** (1) auth backend + middleware · (2) login/sign-up pages + form validation ·
   (3) page protection + logout.
 
-### F2 – Categories (A, small)
+### F2 – Categories (A, small) – ✅ done
 - `GET /api/categories?kind=income|expense` returns defaults + the user's own categories.
 - `POST /api/categories` creates an own category (name 2–40 chars, kind, colour, no duplicate name);
   offered in the transaction form as "+ New category".
 - **Files:** `routes/categories.js`. **Commit:** one commit.
 
-### F3 – Bank accounts (A)
+### F3 – Bank accounts (A) – ✅ done (recurring transactions in the balance follow with F5)
 - **Accounts page:** cards with name, bank, type and **current balance**; total of all accounts on top.
 - Create / edit / archive (delete only if no transactions reference the account – otherwise hint
   "archive the account").
