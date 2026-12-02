@@ -9,16 +9,12 @@
  *   <script src="/js/nav.js"></script>
  */
 
-// All app pages in the order they appear in the menu
+// Menu items in the order they appear in the menu.
+// Only pages that actually exist are listed here, so no link ever leads to a
+// 404 page. Each feature adds its own entry in the same commit that adds its
+// page (e.g. "Accounts" with the accounts page).
 const NAV_ITEMS = [
-  { href: '/dashboard',    label: 'Dashboard' },
-  { href: '/accounts',     label: 'Accounts' },
-  { href: '/transactions', label: 'Income & Expenses' },
-  { href: '/analysis',     label: 'Spending analysis' },
-  { href: '/assets',       label: 'Assets' },
-  { href: '/loans',        label: 'Loans' },
-  { href: '/wealth',       label: 'Net worth' },
-  { href: '/settings',     label: 'Settings' },
+  { href: '/dashboard', label: 'Dashboard' },
 ];
 
 function renderNav() {
@@ -42,8 +38,6 @@ function renderNav() {
     </div>
     <ul class="nav__links" id="nav-links">
       ${links}
-      <li class="nav__divider" role="separator"></li>
-      <li><button type="button" id="logout-btn">Log out</button></li>
     </ul>`;
 
   // Open/close the burger menu on phones
@@ -51,16 +45,6 @@ function renderNav() {
   toggle.addEventListener('click', () => {
     const open = nav.classList.toggle('nav--open');
     toggle.setAttribute('aria-expanded', String(open));
-  });
-
-  // Log out: delete the cookie on the server, then go to the start page
-  nav.querySelector('#logout-btn').addEventListener('click', async () => {
-    try {
-      await window.api('/auth/logout', { method: 'POST', redirectOn401: false });
-    } catch {
-      /* Go to the start page even on error – locally the user is "out" anyway */
-    }
-    window.location.href = '/';
   });
 }
 
