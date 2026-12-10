@@ -196,3 +196,11 @@
   color: var(--color-primary);
   margin-bottom: var(--space-4);
 }
+
+.category-dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-inline-end: var(--space-2);
+  border-radius: 50%;
+}
