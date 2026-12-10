@@ -108,3 +108,20 @@ test('End a recurring series from today while keeping past occurrences', async (
   assert.equal((await request('DELETE', '/transactions/' + id, { cookie: alice })).status, 204);
   assert.deepEqual(await dates(), []);
 });
+
+test('account balances include only recurring dates after opening and through today', async () => {
+  const account = await request('POST', '/accounts', {
+    cookie: alice,
+    body: { name: 'Recurring balance', type: 'cash', opening_balance_cents: 5000, opening_date: '2025-02-01' },
+  });
+  assert.equal(account.status, 201);
+  const created = await request('POST', '/transactions', {
+    cookie: alice,
+    body: {
+      ...draft, account_id: account.body.id, is_recurring: true, interval: 'monthly', end_date: '2025-03-31',
+    },
+  });
+  assert.equal(created.status, 201);
+  const updated = await request('GET', '/accounts/' + account.body.id, { cookie: alice });
+  assert.equal(updated.body.balance_cents, 2500);
+});
