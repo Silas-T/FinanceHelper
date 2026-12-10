@@ -71,6 +71,8 @@ app.use('/api/categories', require('./routes/categories'));
 // Bank accounts incl. current balances
 app.use('/api/accounts', require('./routes/accounts'));
 
+app.use('/api/transactions', require('./routes/transactions'));
+
 // Unknown API paths -> 404 as JSON (instead of an HTML error page)
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Endpoint not found' });
