@@ -125,3 +125,18 @@ test('account balances include only recurring dates after opening and through to
   const updated = await request('GET', '/accounts/' + account.body.id, { cookie: alice });
   assert.equal(updated.body.balance_cents, 2500);
 });
+
+test('analysis and drill-down use the same recurrence dates and owner scope', async () => {
+  const summaryPath = '/analysis/summary?from=2025-01-01&to=2025-04-30';
+  assert.equal((await request('GET', summaryPath)).status, 401);
+  assert.equal((await request('GET', '/analysis/summary?from=2025-02-30', { cookie: alice })).status, 400);
+  const { body: summary } = await request('GET', summaryPath, { cookie: alice });
+  assert.equal(summary.totals.expense_cents, 3750);
+  assert.deepEqual(summary.months.map((month) => month.expense_cents), [1250, 1250, 1250, 0]);
+  const { body: rows } = await request('GET',
+    '/transactions?from=2025-01-01&to=2025-04-30&kind=expense&category=' + summary.categories.expense[0].category_id,
+    { cookie: alice });
+  assert.equal(rows.reduce((sum, row) => sum + row.amount_cents, 0), summary.categories.expense[0].total_cents);
+  const { body: other } = await request('GET', summaryPath, { cookie: bob });
+  assert.equal(other.totals.expense_cents, 0);
+});

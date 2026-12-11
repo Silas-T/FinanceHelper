@@ -73,6 +73,8 @@ app.use('/api/accounts', require('./routes/accounts'));
 
 app.use('/api/transactions', require('./routes/transactions'));
 
+app.use('/api/analysis', require('./routes/analysis'));
+
 // Unknown API paths -> 404 as JSON (instead of an HTML error page)
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Endpoint not found' });

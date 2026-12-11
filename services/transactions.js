@@ -28,8 +28,8 @@ async function* transactionsInPeriod(userId, { from, to, kind, account, category
       OR (t.is_recurring = 1 AND (t.end_date IS NULL OR t.end_date >= ?)))
     AND (? IS NULL OR t.kind = ?)
     AND (? IS NULL OR t.account_id = ?)
-    AND (? IS NULL OR t.category_id = ?)`,
-  [to, from, from, kind, kind, account, account, category, category].map((value) => value ?? null));
+    AND (? IS NULL OR (? = 'uncategorized' AND c.id IS NULL) OR c.id = ?)`,
+  [to, from, from, kind, kind, account, account, category, category, category].map((value) => value ?? null));
 
   for (const row of rows) {
     if (row.is_recurring) {

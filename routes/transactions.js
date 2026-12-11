@@ -101,7 +101,7 @@ router.get('/', async (req, res, next) => {
     const { from, to, errors } = transactionPeriod(req.query);
     const { kind } = req.query;
     const account = positiveId(req.query.account);
-    const category = positiveId(req.query.category);
+    const category = req.query.category === 'uncategorized' ? 'uncategorized' : positiveId(req.query.category);
     if (kind !== undefined && !KINDS.includes(kind)) errors.kind = 'Please choose income or expense.';
     if (req.query.account !== undefined && !account) errors.account = 'Please choose a valid account.';
     if (req.query.category !== undefined && !category) errors.category = 'Please choose a valid category.';
