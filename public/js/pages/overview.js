@@ -82,6 +82,7 @@
     renderCategories('income', summary.categories.income, { from, to });
     status.textContent = 'Showing ' + format.date(from) + ' to ' + format.date(to) + '.';
     results.hidden = false;
+    window.cashFlowCharts.render(summary);
   }
 
   async function loadOverview() {

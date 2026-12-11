@@ -231,3 +231,18 @@
 
 .form__check input { width: 1.15rem; height: 1.15rem; }
 .recurring-badge { margin-inline-start: var(--space-2); }
+
+.cash-chart { margin: 0; min-width: 0; }
+.cash-chart__title { font-weight: 700; }
+.cash-chart canvas { display: block; width: 100%; height: 100%; }
+.cash-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.chart-income { background: var(--color-income); }
+.chart-expense { background: var(--color-expense); }

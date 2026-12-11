@@ -49,6 +49,33 @@
           <div class="card"><div class="card__label">Savings rate</div><div class="card__value" id="savings-rate"></div></div>
         </section>
 
+        <section class="grid grid--2 section" aria-label="Cash flow charts">
+          <figure class="card cash-chart">
+            <figcaption class="cash-chart__title">Spending by category</figcaption>
+            <div class="chart-box" id="expense-chart"><canvas aria-hidden="true"></canvas></div>
+            <p class="muted" id="expense-chart-empty" hidden>No expenses in this period.</p>
+            <ul class="cash-chart__legend" id="expense-chart-legend"></ul>
+          </figure>
+          <figure class="card cash-chart">
+            <figcaption class="cash-chart__title">Income by source</figcaption>
+            <div class="chart-box" id="income-chart"><canvas aria-hidden="true"></canvas></div>
+            <p class="muted" id="income-chart-empty" hidden>No income in this period.</p>
+            <ul class="cash-chart__legend" id="income-chart-legend"></ul>
+          </figure>
+          <figure class="card cash-chart">
+            <figcaption class="cash-chart__title">Monthly income and expenses</figcaption>
+            <div class="chart-box" id="comparison-chart"><canvas aria-hidden="true"></canvas></div>
+            <ul class="cash-chart__legend">
+              <li><span class="category-dot chart-income" aria-hidden="true"></span>Income</li>
+              <li><span class="category-dot chart-expense" aria-hidden="true"></span>Expenses</li>
+            </ul>
+          </figure>
+          <figure class="card cash-chart">
+            <figcaption class="cash-chart__title">Monthly spending trend</figcaption>
+            <div class="chart-box" id="trend-chart"><canvas aria-hidden="true"></canvas></div>
+          </figure>
+        </section>
+
         <section class="section" aria-labelledby="expense-categories-heading">
           <h2 id="expense-categories-heading">Expenses by category</h2>
           <p id="expense-categories-empty" hidden>No expenses in this period.</p>
@@ -70,6 +97,15 @@
             </table>
           </div>
         </section>
+        <details class="section">
+          <summary>Monthly chart data</summary>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Monthly chart data">
+            <table class="table" id="monthly-chart-data">
+              <thead><tr><th scope="col">Month</th><th scope="col" class="num">Income</th><th scope="col" class="num">Expenses</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </main>
   </div>
@@ -78,6 +114,7 @@
   <script src="/js/formValidation.js"></script>
   <script src="/js/nav.js"></script>
   <script src="/js/auth.js"></script>
+  <script src="/js/charts.js"></script>
   <script src="/js/pages/overview.js"></script>
 </body>
 </html>
