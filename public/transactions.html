@@ -109,12 +109,21 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Transactions table" hidden>
           <table class="table" id="transaction-table">
             <thead>
-              <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Account</th><th scope="col" class="num">Amount</th></tr>
+              <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Account</th><th scope="col" class="num">Amount</th><th scope="col">Actions</th></tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
       </section>
+      <dialog class="card confirm-dialog" id="delete-transaction" aria-labelledby="delete-title">
+        <h2 id="delete-title">Delete transaction?</h2>
+        <p id="delete-description">This will permanently remove the transaction.</p>
+        <p class="alert alert--error" id="delete-error" role="alert" hidden></p>
+        <form method="dialog" class="form__actions">
+          <button type="submit" class="btn btn--secondary" autofocus>Cancel</button>
+          <button type="button" class="btn btn--danger" id="delete-confirm">Delete</button>
+        </form>
+      </dialog>
     </main>
   </div>
   <script src="/js/api.js"></script>
