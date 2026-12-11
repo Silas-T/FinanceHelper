@@ -62,6 +62,34 @@
               <div class="form__error" id="description-error"></div>
             </div>
           </div>
+          <div class="form__check">
+            <label><input id="is_recurring" name="is_recurring" type="checkbox" aria-controls="recurrence-fields"> Recurring payment</label>
+          </div>
+          <div id="recurrence-fields" hidden>
+            <div class="form__row">
+              <div class="form__field">
+                <label for="interval">Interval</label>
+                <select id="interval" name="interval" aria-describedby="interval-error">
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly" selected>Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+                <div class="form__error" id="interval-error"></div>
+              </div>
+              <div class="form__field">
+                <label for="interval_count">Repeat every</label>
+                <input id="interval_count" name="interval_count" type="number" min="1" step="1" value="1" aria-describedby="interval_count-error">
+                <div class="form__error" id="interval_count-error"></div>
+              </div>
+            </div>
+            <div class="form__field">
+              <label for="end_date">End date (optional)</label>
+              <input id="end_date" name="end_date" type="date" aria-describedby="end_date-error">
+              <div class="form__error" id="end_date-error"></div>
+            </div>
+          </div>
+          <p class="form__hint" id="series-edit-hint" hidden>Changes apply to the entire series, including past dates.</p>
           <div class="form__actions">
             <button type="submit" class="btn">Add transaction</button>
             <button type="button" class="btn btn--secondary" id="transaction-cancel">Cancel</button>
@@ -69,7 +97,11 @@
         </form>
       </section>
 
-      <section aria-label="Transaction history">
+      <div class="form__actions section" role="group" aria-label="Transaction view">
+        <button type="button" class="btn btn--secondary view-switch" aria-pressed="true" aria-controls="history-panel" id="show-history">History</button>
+        <button type="button" class="btn btn--secondary view-switch" aria-pressed="false" aria-controls="recurring-panel" id="show-recurring">Recurring payments</button>
+      </div>
+      <section id="history-panel" aria-label="Transaction history">
         <form class="form card section" id="transaction-filters" aria-label="Filter transactions" novalidate>
           <div class="alert alert--error" data-form-alert role="alert" hidden></div>
           <div class="form__row">
@@ -115,12 +147,24 @@
           </table>
         </div>
       </section>
+      <section id="recurring-panel" aria-label="Recurring payments" hidden>
+        <p id="recurring-status" aria-live="polite"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Recurring payments table" hidden>
+          <table class="table" id="recurring-table">
+            <thead>
+              <tr><th scope="col">Payment</th><th scope="col">Interval</th><th scope="col">Next due</th><th scope="col" class="num">Monthly estimate</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
       <dialog class="card confirm-dialog" id="delete-transaction" aria-labelledby="delete-title">
         <h2 id="delete-title">Delete transaction?</h2>
         <p id="delete-description">This will permanently remove the transaction.</p>
         <p class="alert alert--error" id="delete-error" role="alert" hidden></p>
         <form method="dialog" class="form__actions">
           <button type="submit" class="btn btn--secondary" autofocus>Cancel</button>
+          <button type="button" class="btn btn--secondary" id="end-series" hidden>End from today</button>
           <button type="button" class="btn btn--danger" id="delete-confirm">Delete</button>
         </form>
       </dialog>

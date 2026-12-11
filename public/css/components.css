@@ -216,3 +216,18 @@
 }
 
 .confirm-dialog::backdrop { background: rgb(15 33 71 / 45%); }
+
+.view-switch[aria-pressed="true"] {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.form__check label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.form__check input { width: 1.15rem; height: 1.15rem; }
+.recurring-badge { margin-inline-start: var(--space-2); }
