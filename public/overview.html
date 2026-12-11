@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Income &amp; expenses · FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body data-auth="required">
+  <div class="app">
+    <nav class="nav" id="app-nav" aria-label="Main navigation"></nav>
+    <main class="main">
+      <header class="page-header"><h1>Income &amp; expenses</h1></header>
+      <form class="form card section" id="overview-period" aria-label="Select a reporting period" novalidate>
+        <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+        <div class="form__field">
+          <label for="overview-preset">Period</label>
+          <select id="overview-preset" name="preset" aria-controls="overview-custom">
+            <option value="this-month">This month</option>
+            <option value="last-month">Last month</option>
+            <option value="this-year">This year</option>
+            <option value="last-12-months">Last 12 months</option>
+            <option value="custom">Custom dates</option>
+          </select>
+        </div>
+        <div class="form__row" id="overview-custom" hidden>
+          <div class="form__field">
+            <label for="overview-from">From</label>
+            <input id="overview-from" name="from" type="date" aria-describedby="overview-from-error" required>
+            <div class="form__error" id="overview-from-error"></div>
+          </div>
+          <div class="form__field">
+            <label for="overview-to">To</label>
+            <input id="overview-to" name="to" type="date" aria-describedby="overview-to-error" required>
+            <div class="form__error" id="overview-to-error"></div>
+          </div>
+        </div>
+        <div><button type="submit" class="btn btn--secondary">Apply period</button></div>
+      </form>
+
+      <p id="overview-status" role="status">Loading overview…</p>
+      <div id="overview-results" hidden>
+        <section class="grid grid--4 section" aria-label="Cash flow totals">
+          <div class="card"><div class="card__label">Income</div><div class="card__value" id="total-income"></div></div>
+          <div class="card"><div class="card__label">Expenses</div><div class="card__value" id="total-expenses"></div></div>
+          <div class="card"><div class="card__label">Balance</div><div class="card__value" id="total-balance"></div></div>
+          <div class="card"><div class="card__label">Savings rate</div><div class="card__value" id="savings-rate"></div></div>
+        </section>
+
+        <section class="section" aria-labelledby="expense-categories-heading">
+          <h2 id="expense-categories-heading">Expenses by category</h2>
+          <p id="expense-categories-empty" hidden>No expenses in this period.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="expense-categories-heading">
+            <table class="table" id="expense-categories">
+              <thead><tr><th scope="col">Category</th><th scope="col" class="num">Total</th><th scope="col" class="num">Share</th><th scope="col" class="num">Avg. per month</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="income-categories-heading">
+          <h2 id="income-categories-heading">Income by source</h2>
+          <p id="income-categories-empty" hidden>No income in this period.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="income-categories-heading">
+            <table class="table" id="income-categories">
+              <thead><tr><th scope="col">Source</th><th scope="col" class="num">Total</th><th scope="col" class="num">Share</th><th scope="col" class="num">Avg. per month</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="/js/api.js"></script>
+  <script src="/js/format.js"></script>
+  <script src="/js/formValidation.js"></script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/pages/overview.js"></script>
+</body>
+</html>

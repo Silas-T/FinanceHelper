@@ -49,8 +49,9 @@
   function updateFilterCategories() {
     const kind = filters.elements.kind.value;
     const visible = categories.filter((item) => !kind || item.kind === kind);
+    visible.push({ id: 'uncategorized', name: 'Uncategorized' });
     setOptions(filters.elements.category, visible, 'All categories',
-      (item) => kind ? item.name : item.name + (item.kind === 'income' ? ' (income)' : ' (expense)'));
+      (item) => kind || !item.kind ? item.name : item.name + (item.kind === 'income' ? ' (income)' : ' (expense)'));
   }
 
   function announce(message, type = 'success') {
