@@ -98,6 +98,12 @@ test('other users can neither see nor change the account', async () => {
   const list = await request('GET', '/accounts', { cookie: bob });
   assert.deepEqual(list.body, []);
 
+  const own = await request('GET', `/accounts/${aliceAccountId}`, { cookie: alice });
+  assert.equal(own.status, 200);
+  assert.equal(own.body.id, aliceAccountId);
+  const single = await request('GET', `/accounts/${aliceAccountId}`, { cookie: bob });
+  assert.equal(single.status, 404);
+
   const update = await request('PUT', `/accounts/${aliceAccountId}`, { cookie: bob, body: validAccount });
   assert.equal(update.status, 404);
   const remove = await request('DELETE', `/accounts/${aliceAccountId}`, { cookie: bob });

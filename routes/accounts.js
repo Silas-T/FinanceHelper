@@ -143,6 +143,19 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// ---------- GET /:id ----------
+// One account with its current balance (404 for unknown or foreign accounts).
+router.get('/:id', async (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    const account = id ? await findAccount(req.userId, id) : null;
+    if (!account) return res.status(404).json({ error: 'Account not found' });
+    res.json(account);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---------- POST / ----------
 router.post('/', async (req, res, next) => {
   try {
