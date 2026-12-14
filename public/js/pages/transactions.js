@@ -175,6 +175,8 @@
     const rows = document.createDocumentFragment();
     for (const entry of entries) {
       const row = document.createElement('tr');
+      // Target for links like #transaction-12-2026-12-01 (one row per occurrence)
+      row.id = 'transaction-' + entry.id + '-' + entry.occurrence_date;
       const income = entry.kind === 'income';
       textCell(row, format.date(entry.occurrence_date));
       const description = textCell(row, entry.description || '—');
@@ -201,6 +203,7 @@
     tbody.replaceChildren(rows);
     table.parentElement.hidden = entries.length === 0;
     status.textContent = entries.length ? '' : 'No transactions match these filters.';
+    window.highlightTarget?.();
   }
 
   async function loadTransactions() {
@@ -222,6 +225,7 @@
     const rows = document.createDocumentFragment();
     for (const entry of entries) {
       const row = document.createElement('tr');
+      row.id = 'recurring-' + entry.id; // target for links like #recurring-12
       const name = textCell(row, entry.description || entry.category_name || 'Uncategorized');
       const account = document.createElement('div');
       account.className = 'muted small';
@@ -240,6 +244,7 @@
     recurringTable.tBodies[0].replaceChildren(rows);
     recurringTable.parentElement.hidden = entries.length === 0;
     recurringStatus.textContent = entries.length ? '' : 'No recurring payments yet.';
+    window.highlightTarget?.();
   }
 
   async function loadRecurring() {
@@ -284,7 +289,8 @@
     for (const [key, value] of new FormData(filters)) {
       if (value) activeFilters.set(key, value);
     }
-    history.replaceState(null, '', location.pathname + '?' + activeFilters);
+    // Keep the #hash so a linked row can still be highlighted after loading
+    history.replaceState(null, '', location.pathname + '?' + activeFilters + location.hash);
     loadTransactions();
   }
 
@@ -363,6 +369,10 @@
       }
       filters.querySelector('button').disabled = false;
       applyFilters();
+      // Links from the dashboard: "?view=recurring" opens the recurring payments,
+      // "?new=1" opens the form for a new transaction.
+      if (query.get('view') === 'recurring') switchView(true);
+      if (query.get('new') === '1' && !newButton.disabled) openEditor(null, newButton);
     } catch (error) {
       status.textContent = '';
       announce(error.message, 'error');

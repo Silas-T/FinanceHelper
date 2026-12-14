@@ -26,13 +26,23 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
 - Bank accounts: create, edit, archive/restore and delete (only without transactions), with the
   current balance per account and the total of all active accounts
 - Categories API with predefined income/expense categories and user-defined ones
+- Transactions: add, edit and delete income and expenses, one-off or recurring (weekly, monthly,
+  quarterly, yearly, optional end date); filter by period, type, account and category; a
+  "Recurring payments" view with the next due date and the monthly amount; recurring payments
+  are included in all balances and totals
+- Income & expense overview for a chosen period: totals, savings rate, table per category and
+  four charts (expenses and income by category, income vs. expenses per month, expense trend)
+- Dashboard: total balance, income, expenses and savings rate of the month, top expense
+  categories, income vs. expenses of the last 6 months, account balances, upcoming recurring
+  payments and the last 5 transactions; every figure, chart segment and list row links to the
+  page or the exact entry with the details; new users get a getting-started guide
 - Responsive blue/white layout with sidebar (laptop) and burger menu (phone)
 
 ## Tech stack
 
 | Area      | Technology |
 |-----------|------------|
-| Frontend  | HTML, CSS, vanilla JavaScript, Chart.js (CDN) |
+| Frontend  | HTML, CSS, vanilla JavaScript (charts drawn with Canvas/SVG, no chart library) |
 | Backend   | Node.js + Express |
 | Database  | SQLite via `@libsql/client` (local file, Turso in production) |
 | Hosting   | Render (web service) + Turso (database) |

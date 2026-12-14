@@ -112,6 +112,15 @@
   }
 
   function initialise() {
+    // Links like "/overview?from=2026-11-01&to=2026-11-30" (e.g. from the
+    // dashboard) open the page with exactly that period as custom dates.
+    const query = new URLSearchParams(location.search);
+    const linked = { from: query.get('from'), to: query.get('to') };
+    if (/^\d{4}-\d{2}-\d{2}$/.test(linked.from) && /^\d{4}-\d{2}-\d{2}$/.test(linked.to)) {
+      fields.preset.value = 'custom';
+      fields.from.value = linked.from;
+      fields.to.value = linked.to;
+    }
     const { from, to } = selectedPeriod();
     fields.from.value = from;
     fields.to.value = to;
