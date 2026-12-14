@@ -212,6 +212,13 @@ JavaScript, no native build on Render); `npm test` runs all `*.test.js` files.
 one-off transactions; once B's `services/recurrence.js` (F5) exists, recurring transactions are
 added there (F3 part 3). Tests: 25 API tests in `tests/` (auth, categories, accounts).
 
+**Update:** F5, F4 and F6 are done (B), including recurring transactions in the account balances
+(F3 part 3). F7 is done: `GET /api/dashboard` (`services/dashboard.js`) and the dashboard page.
+Every figure, chart segment and list row on the dashboard links to the detailed page or the exact
+entry (`/accounts#account-<id>`, `/transactions#transaction-<id>-<date>`, `#recurring-<id>`,
+`/overview?from=…&to=…`). Charts are drawn with Canvas/SVG instead of Chart.js. Open for the end
+of phase 1: cross-review and screenshots in the README. Tests: 43 API and unit tests.
+
 ---
 
 ## 11. Phase 1: core features
@@ -266,7 +273,7 @@ so both have backend and frontend commits.
   offered in the transaction form as "+ New category".
 - **Files:** `routes/categories.js`. **Commit:** one commit.
 
-### F3 – Bank accounts (A) – ✅ done (recurring transactions in the balance follow with F5)
+### F3 – Bank accounts (A) – ✅ done
 - **Accounts page:** cards with name, bank, type and **current balance**; total of all accounts on top.
 - Create / edit / archive (delete only if no transactions reference the account – otherwise hint
   "archive the account").
@@ -277,7 +284,7 @@ so both have backend and frontend commits.
 - **Files:** `routes/accounts.js`, `services/balances.js`, `public/accounts.html`, `public/js/pages/accounts.js`.
 - **Commits:** (1) accounts API · (2) accounts page · (3) balance calculation (once F5 is done).
 
-### F4 – Create, edit, delete transactions (B)
+### F4 – Create, edit, delete transactions (B) – ✅ done
 - **Transactions page** with a form (on phones behind "+ New transaction") and a table below.
 - **Fields:** type (income / expense), amount, account, category (filtered by type), date,
   description, checkbox **"recurring"** → interval (weekly, monthly, quarterly, yearly) and optional end date.
@@ -292,14 +299,14 @@ so both have backend and frontend commits.
 - **Commits:** (1) transactions API · (2) page: form + table · (3) edit + delete · (4) recurring in
   form/table + recurring tab.
 
-### F5 – Recurring payment calculation (B)
+### F5 – Recurring payment calculation (B) – ✅ done
 - `services/recurrence.js` turns a rule (start, interval, end) into concrete dates within a period.
   Month-end edge case (31 Jan → 28/29 Feb → 31 Mar).
 - Used by the transaction list, overview, balances and dashboard.
 - **Tests** `tests/recurrence.test.js`: monthly, quarterly, yearly, end date, month end, period before start.
 - **Commit:** one commit (logic + tests) – can start immediately in parallel to F1.
 
-### F6 – Income & expense overview (B)
+### F6 – Income & expense overview (B) – ✅ done
 - **Overview page** with period selection: this month, last month, this year, last 12 months, custom.
 - **Key figure cards:** total income, total expenses, balance, savings rate (balance / income in %).
 - **Charts (Chart.js):** donut expenses by category, donut income by source, bar chart income vs.
@@ -309,7 +316,7 @@ so both have backend and frontend commits.
   `public/js/pages/overview.js`, `public/js/charts.js`.
 - **Commits:** (1) summary API · (2) page with key figures + table · (3) charts.
 
-### F7 – Dashboard (A, after F3–F6)
+### F7 – Dashboard (A, after F3–F6) – ✅ done
 - Greeting with name; cards: total balance, income this month, expenses this month, savings rate.
 - Account balances (short list), last 5 transactions ("show all"), recurring payments due in the
   next 30 days, top 3 expense categories of the month as a mini donut, quick "+ Transaction" button.
