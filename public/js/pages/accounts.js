@@ -161,6 +161,8 @@
       }
       closeForm();
       await loadAccounts();
+      // "/accounts?new=1" (e.g. from the dashboard) opens the form right away
+      if (new URLSearchParams(location.search).get('new') === '1') openForm();
     } catch (err) {
       // The server uses "opening_balance_cents"; the form field is "opening_balance"
       if (err.fieldErrors && err.fieldErrors.opening_balance_cents) {
@@ -208,6 +210,7 @@
   /** Builds one account card */
   function renderCard(account) {
     const card = el('article', 'card account-card' + (account.archived ? ' account-card--archived' : ''));
+    card.id = `account-${account.id}`; // target for links like /accounts#account-3 (dashboard)
 
     const head = el('div', 'account-card__head');
     head.append(el('h3', 'account-card__name', account.name));
@@ -285,6 +288,12 @@
     totalBalance.textContent = window.format.euro(total);
     totalBalance.classList.toggle('negative', total < 0);
     accountCount.textContent = active.length;
+
+    // Coming from a link like /accounts#account-3: scroll to that card.
+    // Archived cards sit in a closed <details>, so open it first if needed.
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && archivedList.contains(target)) target.closest('details')?.setAttribute('open', '');
+    window.highlightTarget?.();
   }
 
   // ---------- Loading ----------

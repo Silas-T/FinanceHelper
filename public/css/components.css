@@ -246,3 +246,15 @@
 }
 .chart-income { background: var(--color-income); }
 .chart-expense { background: var(--color-expense); }
+
+/* ---------- Element opened via a link with #id (e.g. from the dashboard) ---------- */
+.is-highlighted,
+tr.is-highlighted > td {
+  animation: highlight-fade 3.5s ease-out;
+}
+.is-highlighted { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+tr.is-highlighted { outline-offset: -3px; }
+@keyframes highlight-fade {
+  from { background-color: #fff4c2; }
+  to   { background-color: var(--color-primary-soft); }
+}
