@@ -15,25 +15,125 @@
 
     <main class="main">
       <div class="page-header">
-        <h1>Dashboard</h1>
+        <div>
+          <h1 id="dashboard-greeting">Dashboard</h1>
+          <p class="muted dashboard__subtitle" id="dashboard-date"></p>
+        </div>
+        <a class="btn" href="/transactions?new=1">+ Transaction</a>
       </div>
 
-      <!-- Key figure cards (values will be loaded from the API in a later milestone) -->
-      <section class="grid grid--4" aria-label="Key figures">
-        <div class="card"><div class="card__label">Net worth</div><div class="card__value num">–</div></div>
-        <div class="card"><div class="card__label">Account balances</div><div class="card__value num">–</div></div>
-        <div class="card"><div class="card__label">Assets</div><div class="card__value num">–</div></div>
-        <div class="card"><div class="card__label">Outstanding loans</div><div class="card__value num negative">–</div></div>
-      </section>
+      <!-- Loading text and error message -->
+      <p class="muted" id="dashboard-status" role="status">Loading dashboard…</p>
+      <div class="alert alert--error section" id="dashboard-error" role="alert" hidden></div>
 
-      <p class="empty">The dashboard will be filled with data in a later milestone.</p>
+      <!--
+        Every figure, chart segment and list entry below is a link to the page
+        (or the exact element) with the details. The script fills the content.
+      -->
+      <div id="dashboard-content" hidden>
+
+        <!-- Getting started: only shown until the user has accounts and transactions -->
+        <section class="card section getting-started" id="getting-started" aria-labelledby="getting-started-title" hidden>
+          <h2 id="getting-started-title">Getting started</h2>
+          <p class="muted">Three steps and your dashboard fills itself.</p>
+          <ol class="getting-started__steps">
+            <li id="step-account"><a href="/accounts?new=1">Add your first bank account</a> with its current balance.</li>
+            <li id="step-transactions"><a href="/transactions?new=1">Record your salary, rent and other payments</a> – mark regular ones as recurring.</li>
+            <li id="step-overview"><a href="/overview">Look at your income &amp; expenses overview</a> to see where your money goes.</li>
+          </ol>
+        </section>
+
+        <!-- Key figures (each card is a link) -->
+        <section class="grid grid--4 section" aria-label="Key figures">
+          <a class="card card--link" id="kpi-balance" href="/accounts">
+            <span class="card__label">Total balance</span>
+            <span class="card__value num" id="kpi-balance-value">–</span>
+            <span class="card__hint" id="kpi-balance-hint"></span>
+          </a>
+          <a class="card card--link" id="kpi-income" href="/transactions?kind=income">
+            <span class="card__label">Income this month</span>
+            <span class="card__value num positive" id="kpi-income-value">–</span>
+            <span class="card__hint">View income transactions</span>
+          </a>
+          <a class="card card--link" id="kpi-expenses" href="/transactions?kind=expense">
+            <span class="card__label">Expenses this month</span>
+            <span class="card__value num negative" id="kpi-expenses-value">–</span>
+            <span class="card__hint">View expense transactions</span>
+          </a>
+          <a class="card card--link" id="kpi-savings" href="/overview">
+            <span class="card__label">Savings rate this month</span>
+            <span class="card__value num" id="kpi-savings-value">–</span>
+            <span class="card__hint" id="kpi-savings-hint">Open income &amp; expenses</span>
+          </a>
+        </section>
+
+        <!-- Charts -->
+        <section class="grid grid--2 section" aria-label="Charts">
+          <article class="card dashboard-panel">
+            <div class="dashboard-panel__head">
+              <h2>Top expense categories</h2>
+              <a class="small" id="categories-more" href="/overview">Full breakdown →</a>
+            </div>
+            <p class="muted small">This month · click a segment for its transactions</p>
+            <div class="donut" id="category-donut"></div>
+            <ul class="chart-legend" id="category-legend"></ul>
+            <p class="muted" id="category-empty" hidden>No expenses this month yet.</p>
+          </article>
+
+          <article class="card dashboard-panel">
+            <div class="dashboard-panel__head">
+              <h2>Income vs. expenses</h2>
+              <a class="small" id="trend-more" href="/overview">Full overview →</a>
+            </div>
+            <p class="muted small">Last 6 months · click a month for its details</p>
+            <div class="trend-chart" id="trend-chart"></div>
+            <p class="muted" id="trend-empty" hidden>No income or expenses in the last 6 months yet.</p>
+            <ul class="chart-legend chart-legend--inline" id="trend-legend" aria-hidden="true">
+              <li><span class="category-dot chart-income"></span>Income</li>
+              <li><span class="category-dot chart-expense"></span>Expenses</li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- Lists -->
+        <section class="grid grid--2 section" aria-label="Accounts and upcoming payments">
+          <article class="card dashboard-panel">
+            <div class="dashboard-panel__head">
+              <h2>Account balances</h2>
+              <a class="small" href="/accounts">Manage accounts →</a>
+            </div>
+            <ul class="link-list" id="account-list"></ul>
+            <p class="muted" id="account-empty" hidden>No accounts yet. <a href="/accounts?new=1">Add an account</a></p>
+          </article>
+
+          <article class="card dashboard-panel">
+            <div class="dashboard-panel__head">
+              <h2>Upcoming payments</h2>
+              <a class="small" href="/transactions?view=recurring">All recurring →</a>
+            </div>
+            <p class="muted small">Recurring payments due in the next 30 days</p>
+            <ul class="link-list" id="upcoming-list"></ul>
+            <p class="muted" id="upcoming-empty" hidden>Nothing due in the next 30 days.</p>
+          </article>
+        </section>
+
+        <section class="card dashboard-panel section" aria-labelledby="recent-title">
+          <div class="dashboard-panel__head">
+            <h2 id="recent-title">Recent transactions</h2>
+            <a class="small" href="/transactions">Show all →</a>
+          </div>
+          <ul class="link-list" id="recent-list"></ul>
+          <p class="muted" id="recent-empty" hidden>No transactions yet. <a href="/transactions?new=1">Add your first one</a></p>
+        </section>
+      </div>
     </main>
   </div>
 
-  <!-- Shared scripts: API helper, formatting, navigation -->
+  <!-- Shared scripts: API helper, formatting, navigation, login check -->
   <script src="/js/api.js"></script>
   <script src="/js/format.js"></script>
   <script src="/js/nav.js"></script>
   <script src="/js/auth.js"></script>
+  <script src="/js/pages/dashboard.js"></script>
 </body>
 </html>
