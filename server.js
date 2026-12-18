@@ -75,6 +75,10 @@ app.use('/api/transactions', require('./routes/transactions'));
 
 app.use('/api/analysis', require('./routes/analysis'));
 
+// Assets with manual value updates, and their groups (real estate, stocks …)
+app.use('/api/asset-groups', require('./routes/assetGroups'));
+app.use('/api/assets', require('./routes/assets'));
+
 // Dashboard: key figures, balances, recent and upcoming payments in one response
 app.use('/api/dashboard', require('./routes/dashboard'));
 
