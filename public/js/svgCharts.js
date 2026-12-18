@@ -56,7 +56,11 @@
     // Label and total in the middle of the ring
     const label = svg('text', { x: 100, y: 96, 'text-anchor': 'middle', class: 'donut__label' });
     label.textContent = centerLabel;
-    const value = svg('text', { x: 100, y: 118, 'text-anchor': 'middle', class: 'donut__value' });
+    // Long amounts ("€281,300.00") get a smaller font so they fit into the hole
+    const value = svg('text', {
+      x: 100, y: 118, 'text-anchor': 'middle', class: 'donut__value',
+      'font-size': Math.min(17, 160 / Math.max(centerValue.length, 1)).toFixed(1),
+    });
     value.textContent = centerValue;
     chart.append(label, value);
     box.replaceChildren(chart);
