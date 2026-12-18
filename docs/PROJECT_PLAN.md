@@ -332,9 +332,70 @@ so both have backend and frontend commits.
 
 ---
 
-## 12. Phase 2 (later)
-Own categories / settings page · spending analysis with benchmarks (avg same income bracket / avg
-all) · assets · loans · net worth history & forecast · polishing, demo data, deployment Render + Turso.
+## 12. Phase 2: wealth, analysis and settings
+Phase 1 is complete and merged (dashboard included); the app runs on Render with the Turso
+database. Phase 2 is split into two areas that do **not** depend on each other: both only build
+on finished parts (accounts, transactions, categories), and all tables already exist in
+`db/schema.sql`.
+
+- **Person A – Silas Tausch: "Wealth & loans"** – F8, F9, F10, F11 (in this order)
+- **Person B – Alexander Rogalski: "Analysis & settings"** – F12 and F14 in parallel, F13 after F12
+
+### Rules so nobody blocks the other
+- Shared files are only touched minimally: one menu entry each in `public/js/nav.js`, one
+  route line each in `server.js`, an own section at the end of `public/css/components.css`.
+- **Do not change existing tables** without telling the other person. Since the live app uses
+  Turso, a new column only reaches the online database with a small migration in `db/init.js`
+  (`CREATE TABLE IF NOT EXISTS` never alters an existing table).
+- One branch per feature, small pull requests, pull the latest `main` before continuing.
+- After every feature: the complete `npm test` suite, new API/unit tests for the feature, and a
+  browser check of every affected page (links, phone width, no console errors).
+
+### F8 – Assets (A)
+- Page **Assets**: one card per asset with current value, gain/loss compared to the purchase
+  price, "Update value" (date + value), small value history; donut of the total by group.
+- Asset groups: predefined (real estate, stocks/ETFs, precious metals, …) plus own groups with
+  colour and expected yearly return (used by the forecast in F10), created on the assets page.
+- Value at a date = latest valuation on or before that date, otherwise the purchase price.
+- **Files:** `routes/assets.js`, `routes/assetGroups.js`, `services/assetValues.js`,
+  `public/assets.html`, `public/js/pages/assets.js`, `tests/assets.test.js`.
+- **API:** `GET/POST /api/asset-groups`, `GET/POST /api/assets`, `GET/PUT/DELETE /api/assets/:id`,
+  `GET/POST /api/assets/:id/valuations`, `DELETE /api/assets/:id/valuations/:valuationId`.
+
+### F9 – Loans (A)
+- `services/loanCalc.js`: repayment schedule (annuity and fixed principal), remaining debt at a
+  date, interest paid, end date, extra repayments; unit tests with known examples.
+- Page **Loans**: form (amount, interest, term, start, type, optional linked asset and payment
+  account), remaining debt today, schedule table, extra repayments.
+- **Files:** `routes/loans.js`, `services/loanCalc.js`, `public/loans.html`, `public/js/pages/loans.js`.
+
+### F10 – Net worth history & forecast (A)
+- Net worth per month = accounts + assets − loans, selectable period (6 M, 1 Y, 3 Y, 5 Y, all,
+  custom); forecast for 1–30 years with pessimistic / realistic / optimistic scenarios.
+- **Files:** `services/wealthCalc.js`, `services/forecast.js`, `routes/wealth.js`,
+  `public/wealth.html`, `public/js/pages/wealth.js`.
+
+### F11 – Extend the dashboard (A)
+- Cards for net worth, assets and outstanding loans, 12-month net worth mini chart, all linked.
+
+### F12 – Benchmark data (B)
+- Research the Destatis "Laufende Wirtschaftsrechnungen" (consumer spending of private households
+  by household net income), map them to the categories' `comparison_key` and seed
+  `benchmark_spending` with source and year; test that seeding twice creates no duplicates.
+
+### F13 – Spending analysis (B)
+- Page **Analysis**: spending per category over time with 3-month moving average and own median;
+  comparison own average vs. average of the same income bracket vs. all households, deviation in
+  % with a traffic light. Extends `routes/analysis.js`.
+
+### F14 – Settings (B)
+- Page **Settings**: profile (name, income bracket, household size), change password, edit and
+  delete own categories (delete only when unused), delete the user account with password
+  confirmation.
+
+### End of phase 2 (both)
+- Demo account with sample data for the presentation, cross-review, README with screenshots,
+  responsive check on phone and laptop, final check of the live app (Render + Turso).
 
 ## 13. Verification
 - `npm test` (node:test) for `recurrence`, later `loanCalc` and `forecast` with known examples.
