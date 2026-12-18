@@ -7,8 +7,9 @@
  * window.highlightTarget() after rendering: it scrolls to the element named
  * in the URL hash and highlights it (CSS class "is-highlighted").
  *
- * It only acts once per page load, so re-rendering (e.g. after changing a
- * filter) does not jump back to the element again.
+ * It only acts once per page load (and again after an in-page link changes
+ * the hash), so re-rendering (e.g. after changing a filter) does not jump
+ * back to the element again.
  */
 (() => {
   let done = false;
@@ -27,4 +28,11 @@
     // Remove the outline after a few seconds so the page looks normal again
     setTimeout(() => target.classList.remove('is-highlighted'), 4000);
   };
+
+  // Links within the same page (e.g. a chart slice pointing to "#group-2")
+  // only change the hash and do not reload the page: highlight those too.
+  window.addEventListener('hashchange', () => {
+    done = false;
+    window.highlightTarget();
+  });
 })();
