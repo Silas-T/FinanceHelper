@@ -351,7 +351,7 @@ on finished parts (accounts, transactions, categories), and all tables already e
 - After every feature: the complete `npm test` suite, new API/unit tests for the feature, and a
   browser check of every affected page (links, phone width, no console errors).
 
-### F8 – Assets (A)
+### F8 – Assets (A) – ✅ done
 - Page **Assets**: one card per asset with current value, gain/loss compared to the purchase
   price, "Update value" (date + value), small value history; donut of the total by group.
 - Asset groups: predefined (real estate, stocks/ETFs, precious metals, …) plus own groups with

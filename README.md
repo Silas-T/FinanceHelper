@@ -36,6 +36,9 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
   categories, income vs. expenses of the last 6 months, account balances, upcoming recurring
   payments and the last 5 transactions; every figure, chart segment and list row links to the
   page or the exact entry with the details; new users get a getting-started guide
+- Assets (real estate, stocks/ETFs, precious metals, …): current value, gain/loss since
+  purchase, value history with manual value updates, value per group as a ring chart; own asset
+  groups with an expected yearly return
 - Responsive blue/white layout with sidebar (laptop) and burger menu (phone)
 
 ## Tech stack
