@@ -87,3 +87,16 @@ const format = {
 };
 
 window.format = format;
+
+/*
+ * Amount fields marked with data-euro show the understood amount as soon as
+ * the user leaves the field, e.g. "250.000" -> "250,000.00" or "12,5" -> "12.50".
+ * So nobody is surprised by how an input was read; invalid text stays as typed
+ * and the form's validation explains the problem.
+ */
+document.addEventListener('change', (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || !input.matches('[data-euro]') || input.value.trim() === '') return;
+  const cents = format.parseEuroToCents(input.value);
+  if (Number.isFinite(cents)) input.value = format.euroInput(cents);
+});

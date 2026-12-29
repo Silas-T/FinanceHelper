@@ -64,7 +64,7 @@
             <div class="form__field">
               <!-- Euros in the form, the page script converts to cents for the API -->
               <label for="principal">Loan amount (€)</label>
-              <input id="principal" name="principal" type="text" inputmode="decimal" placeholder="200000" aria-describedby="principal-error" required>
+              <input id="principal" name="principal" type="text" inputmode="decimal" data-euro placeholder="200,000.00" aria-describedby="principal-error" required>
               <div class="form__error" id="principal-error"></div>
             </div>
             <div class="form__field">
@@ -113,7 +113,7 @@
             </div>
             <div class="form__field" id="monthly-payment-field">
               <label for="monthly_payment">Monthly payment (€) <span class="muted">(optional)</span></label>
-              <input id="monthly_payment" name="monthly_payment" type="text" inputmode="decimal" placeholder="Calculated automatically" aria-describedby="monthly_payment-hint monthly_payment-error">
+              <input id="monthly_payment" name="monthly_payment" type="text" inputmode="decimal" data-euro placeholder="Calculated automatically" aria-describedby="monthly_payment-hint monthly_payment-error">
               <div class="form__hint" id="monthly_payment-hint">Only if your contract says a different amount; a higher payment ends the loan earlier.</div>
               <div class="form__error" id="monthly_payment-error"></div>
             </div>
@@ -180,7 +180,7 @@
           </div>
           <div class="form__field">
             <label for="extra_amount">Amount (€)</label>
-            <input id="extra_amount" name="amount" type="text" inputmode="decimal" aria-describedby="extra_amount-hint extra_amount-error" required>
+            <input id="extra_amount" name="amount" type="text" inputmode="decimal" data-euro aria-describedby="extra_amount-hint extra_amount-error" required>
             <div class="form__hint" id="extra_amount-hint">Booked with the next regular payment; the loan then ends earlier.</div>
             <div class="form__error" id="extra_amount-error"></div>
           </div>

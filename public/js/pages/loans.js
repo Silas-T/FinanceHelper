@@ -134,14 +134,14 @@
     if (loan) {
       fields.name.value = loan.name;
       fields.lender.value = loan.lender || '';
-      fields.principal.value = (loan.principal_cents / 100).toFixed(2);
+      fields.principal.value = format.euroInput(loan.principal_cents);
       fields.interest_rate_pct.value = String(loan.interest_rate_pct);
       fields.start_date.value = loan.start_date;
       fields.term_years.value = Math.floor(loan.term_months / 12);
       fields.term_extra_months.value = loan.term_months % 12;
       fields.loan_type.value = loan.loan_type;
       fields.monthly_payment.value = loan.monthly_payment_cents === null
-        ? '' : (loan.monthly_payment_cents / 100).toFixed(2);
+        ? '' : format.euroInput(loan.monthly_payment_cents);
     } else {
       fields.start_date.value = format.today();
       fields.term_years.value = '';

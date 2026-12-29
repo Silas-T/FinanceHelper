@@ -75,7 +75,7 @@
             <div class="form__field">
               <!-- Euros in the form, the page script converts to cents for the API -->
               <label for="purchase_price">Purchase price (€)</label>
-              <input id="purchase_price" name="purchase_price" type="text" inputmode="decimal" placeholder="250000.00" aria-describedby="purchase_price-error" required>
+              <input id="purchase_price" name="purchase_price" type="text" inputmode="decimal" data-euro placeholder="250,000.00" aria-describedby="purchase_price-error" required>
               <div class="form__error" id="purchase_price-error"></div>
             </div>
           </div>
@@ -83,7 +83,7 @@
           <div class="form__row">
             <div class="form__field" id="current-value-field">
               <label for="current_value">Current value (€) <span class="muted">(optional)</span></label>
-              <input id="current_value" name="current_value" type="text" inputmode="decimal" placeholder="Leave empty to use the purchase price" aria-describedby="current_value-hint current_value-error">
+              <input id="current_value" name="current_value" type="text" inputmode="decimal" data-euro placeholder="Leave empty to use the purchase price" aria-describedby="current_value-hint current_value-error">
               <div class="form__hint" id="current_value-hint">Saved as today's value. Later changes go through "Update value".</div>
               <div class="form__error" id="current_value-error"></div>
             </div>
@@ -149,7 +149,7 @@
           </div>
           <div class="form__field">
             <label for="valuation_value">Value (€)</label>
-            <input id="valuation_value" name="value" type="text" inputmode="decimal" aria-describedby="valuation_value-hint valuation_value-error" required>
+            <input id="valuation_value" name="value" type="text" inputmode="decimal" data-euro aria-describedby="valuation_value-hint valuation_value-error" required>
             <div class="form__hint" id="valuation_value-hint">A second value on the same day replaces the first one.</div>
             <div class="form__error" id="valuation_value-error"></div>
           </div>
