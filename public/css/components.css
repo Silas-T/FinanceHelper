@@ -410,3 +410,60 @@ tr.is-highlighted { outline-offset: -3px; }
 .value-list .small { text-align: center; }
 .value-list__delete.btn--small { justify-self: center; }
 .value-list__delete.btn--small { min-height: 28px; padding: 0 var(--space-2); }
+
+/* ==========================================================
+   Loans page
+   ========================================================== */
+/* Label for a group of inputs (the term: years + months) */
+.form__label { font-weight: 600; font-size: 0.95rem; }
+.term-inputs { display: flex; gap: var(--space-3); }
+.term-inputs__part.term-inputs__part { display: flex; align-items: center; gap: var(--space-2); font-weight: 400; }
+.term-inputs__part input { width: 5.5rem; }
+
+/* Live calculation below the form */
+.loan-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+}
+.loan-preview > div { display: grid; gap: 2px; }
+
+.loan-card { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 80px; }
+.loan-card .card-actions { margin-top: auto; padding-top: var(--space-3); }
+.badge--success { background: #dcfce7; color: var(--color-income); }
+
+/* How much of the loan is repaid */
+.progress {
+  height: 10px;
+  margin: var(--space-2) 0 var(--space-1);
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+.progress__bar { height: 100%; border-radius: inherit; background: var(--color-primary); }
+
+/* Term/value pairs, two columns where there is room */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0;
+  font-size: 0.9rem;
+}
+.facts dt { color: var(--color-text-muted); font-size: 0.8rem; }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.loan-card__extras h4 { margin: var(--space-2) 0 0; }
+.loan-card__schedule { margin-top: var(--space-3); }
+.loan-card__schedule summary { cursor: pointer; color: var(--color-primary); font-size: 0.9rem; font-weight: 600; }
+.view-toggle { display: flex; gap: var(--space-2); margin: var(--space-2) 0; }
+
+/* Repayment schedule: scrolls inside the card instead of making it endless */
+.loan-card__schedule .table-wrap { max-height: 360px; overflow: auto; }
+.schedule-table { font-size: 0.85rem; }
+.schedule-table th { position: sticky; top: 0; background: var(--color-surface); }
+.schedule-table td, .schedule-table th { white-space: nowrap; padding: var(--space-2) var(--space-2); }
+.schedule-table__past td { color: var(--color-text-muted); }

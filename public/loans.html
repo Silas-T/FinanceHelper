@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loans – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body data-auth="required">
+  <div class="app">
+    <nav class="nav" id="app-nav" aria-label="Main navigation"></nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Loans</h1>
+        <button class="btn" type="button" id="new-loan-btn">+ New loan</button>
+      </div>
+
+      <!-- Messages for actions, e.g. "loan saved" or a delete error -->
+      <div class="alert" id="page-alert" role="status" hidden></div>
+
+      <!-- Key figures of all loans -->
+      <section class="grid grid--3 section" aria-label="Summary">
+        <div class="card">
+          <div class="card__label">Outstanding debt</div>
+          <div class="card__value num" id="total-remaining">–</div>
+          <div class="muted small" id="active-count"></div>
+        </div>
+        <div class="card">
+          <div class="card__label">Monthly payments</div>
+          <div class="card__value num" id="total-monthly">–</div>
+          <div class="muted small">of all running loans</div>
+        </div>
+        <div class="card">
+          <div class="card__label">Interest still to pay</div>
+          <div class="card__value num" id="total-interest">–</div>
+          <div class="muted small">until all loans are repaid</div>
+        </div>
+      </section>
+
+      <!-- Form for creating and editing a loan (hidden until needed) -->
+      <section class="card section" id="loan-form-card" hidden aria-labelledby="loan-form-title">
+        <h2 id="loan-form-title">New loan</h2>
+
+        <form id="loan-form" class="form" novalidate>
+          <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" maxlength="60" placeholder="e.g. Mortgage flat, Car loan" aria-describedby="name-error" required>
+              <div class="form__error" id="name-error"></div>
+            </div>
+            <div class="form__field">
+              <label for="lender">Lender <span class="muted">(optional)</span></label>
+              <input id="lender" name="lender" type="text" maxlength="60" placeholder="e.g. Sparkasse" aria-describedby="lender-error">
+              <div class="form__error" id="lender-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <!-- Euros in the form, the page script converts to cents for the API -->
+              <label for="principal">Loan amount (€)</label>
+              <input id="principal" name="principal" type="text" inputmode="decimal" data-euro placeholder="200,000.00" aria-describedby="principal-error" required>
+              <div class="form__error" id="principal-error"></div>
+            </div>
+            <div class="form__field">
+              <label for="interest_rate_pct">Interest rate per year (%)</label>
+              <input id="interest_rate_pct" name="interest_rate_pct" type="text" inputmode="decimal" placeholder="3.5" aria-describedby="interest_rate_pct-hint interest_rate_pct-error" required>
+              <div class="form__hint" id="interest_rate_pct-hint">The nominal (debit) rate from your contract.</div>
+              <div class="form__error" id="interest_rate_pct-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="start_date">Payout date</label>
+              <input id="start_date" name="start_date" type="date" aria-describedby="start_date-hint start_date-error" required>
+              <div class="form__hint" id="start_date-hint">The first payment is due one month later.</div>
+              <div class="form__error" id="start_date-error"></div>
+            </div>
+            <div class="form__field">
+              <!-- Shown as years + months, sent to the API as term_months -->
+              <span class="form__label" id="term-label">Term</span>
+              <div class="term-inputs" role="group" aria-labelledby="term-label">
+                <label class="term-inputs__part">
+                  <input id="term_years" name="term_years" type="number" min="0" max="50" step="1" inputmode="numeric" aria-describedby="term_months-error">
+                  <span>years</span>
+                </label>
+                <label class="term-inputs__part">
+                  <input id="term_extra_months" name="term_extra_months" type="number" min="0" max="11" step="1" inputmode="numeric" aria-describedby="term_months-error">
+                  <span>months</span>
+                </label>
+              </div>
+              <!-- Hidden field so that errors for term_months appear right here -->
+              <input type="hidden" name="term_months">
+              <div class="form__error" id="term_months-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="loan_type">Type</label>
+              <select id="loan_type" name="loan_type" aria-describedby="loan_type-hint loan_type-error">
+                <option value="annuity">Annuity (same payment every month)</option>
+                <option value="fixed_principal">Fixed principal (falling payments)</option>
+              </select>
+              <div class="form__hint" id="loan_type-hint">Mortgages and most consumer loans are annuity loans.</div>
+              <div class="form__error" id="loan_type-error"></div>
+            </div>
+            <div class="form__field" id="monthly-payment-field">
+              <label for="monthly_payment">Monthly payment (€) <span class="muted">(optional)</span></label>
+              <input id="monthly_payment" name="monthly_payment" type="text" inputmode="decimal" data-euro placeholder="Calculated automatically" aria-describedby="monthly_payment-hint monthly_payment-error">
+              <div class="form__hint" id="monthly_payment-hint">Only if your contract says a different amount; a higher payment ends the loan earlier.</div>
+              <div class="form__error" id="monthly_payment-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="linked_asset_id">Financed asset <span class="muted">(optional)</span></label>
+              <select id="linked_asset_id" name="linked_asset_id" aria-describedby="linked_asset_id-hint linked_asset_id-error">
+                <option value="">None</option>
+              </select>
+              <div class="form__hint" id="linked_asset_id-hint">E.g. the flat of a mortgage – shows your equity in it.</div>
+              <div class="form__error" id="linked_asset_id-error"></div>
+            </div>
+            <div class="form__field">
+              <label for="payment_account_id">Paid from account <span class="muted">(optional)</span></label>
+              <select id="payment_account_id" name="payment_account_id" aria-describedby="payment_account_id-error">
+                <option value="">None</option>
+              </select>
+              <div class="form__error" id="payment_account_id-error"></div>
+            </div>
+          </div>
+
+          <!-- Live calculation from POST /api/loans/preview -->
+          <div class="loan-preview" id="loan-preview" aria-live="polite" hidden>
+            <div><span class="muted small">Monthly payment</span><strong class="num" id="preview-payment"></strong></div>
+            <div><span class="muted small">Payments</span><strong class="num" id="preview-count"></strong></div>
+            <div><span class="muted small">Last payment</span><strong class="num" id="preview-end"></strong></div>
+            <div><span class="muted small">Total interest</span><strong class="num" id="preview-interest"></strong></div>
+          </div>
+
+          <div class="form__actions">
+            <button class="btn" type="submit" id="loan-submit">Create loan</button>
+            <button class="btn btn--secondary" type="button" id="loan-cancel">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Loans (filled by the script) -->
+      <section aria-label="Your loans">
+        <div class="grid grid--2" id="loan-list"></div>
+        <p class="empty" id="loan-empty" hidden>
+          You have no loans. If you have a mortgage or a car loan, add it here to see your remaining debt and your real net worth.
+        </p>
+      </section>
+
+      <!-- Hint: payments themselves are recorded as transactions -->
+      <p class="card section muted small loan-hint" id="loan-hint" hidden>
+        Tip: record the monthly payment as a recurring expense on the
+        <a href="/transactions?new=1">Transactions</a> page, so the balance of the paying account stays correct.
+        This page only tracks how much of the loan is left.
+      </p>
+
+      <!-- Dialog: record an extra repayment -->
+      <dialog class="card confirm-dialog" id="extra-dialog" aria-labelledby="extra-title">
+        <h2 id="extra-title">Extra repayment</h2>
+        <p class="muted small" id="extra-description"></p>
+        <form id="extra-form" class="form" novalidate>
+          <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+          <div class="form__field">
+            <label for="extra_date">Date</label>
+            <input id="extra_date" name="date" type="date" aria-describedby="extra_date-error" required>
+            <div class="form__error" id="extra_date-error"></div>
+          </div>
+          <div class="form__field">
+            <label for="extra_amount">Amount (€)</label>
+            <input id="extra_amount" name="amount" type="text" inputmode="decimal" data-euro aria-describedby="extra_amount-hint extra_amount-error" required>
+            <div class="form__hint" id="extra_amount-hint">Booked with the next regular payment; the loan then ends earlier.</div>
+            <div class="form__error" id="extra_amount-error"></div>
+          </div>
+          <div class="form__actions">
+            <button class="btn" type="submit">Save extra repayment</button>
+            <button class="btn btn--secondary" type="button" data-close-dialog>Cancel</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Dialog: confirm deleting a loan -->
+      <dialog class="card confirm-dialog" id="delete-dialog" aria-labelledby="delete-title">
+        <h2 id="delete-title">Delete loan?</h2>
+        <p id="delete-description"></p>
+        <p class="alert alert--error" id="delete-error" role="alert" hidden></p>
+        <div class="form__actions">
+          <button type="button" class="btn btn--secondary" data-close-dialog autofocus>Cancel</button>
+          <button type="button" class="btn btn--danger" id="delete-confirm">Delete</button>
+        </div>
+      </dialog>
+    </main>
+  </div>
+
+  <!-- Shared scripts: API helper, formatting, form validation, navigation, login check -->
+  <script src="/js/api.js"></script>
+  <script src="/js/format.js"></script>
+  <script src="/js/formValidation.js"></script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/highlight.js"></script>
+  <script src="/js/pages/loans.js"></script>
+</body>
+</html>

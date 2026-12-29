@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { href: '/transactions', label: 'Transactions' },
   { href: '/overview', label: 'Income & expenses' },
   { href: '/assets', label: 'Assets' },
+  { href: '/loans', label: 'Loans' },
 ];
 
 function renderNav() {

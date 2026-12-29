@@ -129,7 +129,7 @@
     if (asset) {
       fields.name.value = asset.name;
       fields.purchase_date.value = asset.purchase_date;
-      fields.purchase_price.value = (asset.purchase_price_cents / 100).toFixed(2);
+      fields.purchase_price.value = format.euroInput(asset.purchase_price_cents);
       fields.notes.value = asset.notes || '';
     } else {
       fields.purchase_date.value = format.today();
@@ -210,7 +210,7 @@
     $('valuation-title').textContent = `Update value of "${asset.name}"`;
     valuationForm.elements.date.value = format.today();
     valuationForm.elements.date.min = asset.purchase_date;
-    valuationForm.elements.value.value = (asset.current_value_cents / 100).toFixed(2);
+    valuationForm.elements.value.value = format.euroInput(asset.current_value_cents);
     valuationDialog.showModal();
     valuationForm.elements.value.select();
   }

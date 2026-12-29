@@ -59,9 +59,9 @@
     pageAlert.hidden = true;
   }
 
-  /** Cents -> text for the input field, e.g. 150000 -> "1500.00" */
+  /** Cents -> text for the input field, e.g. 150000 -> "1,500.00" */
   function centsToInput(cents) {
-    return (cents / 100).toFixed(2);
+    return window.format.euroInput(cents);
   }
 
   // ---------- Form: open / close ----------
