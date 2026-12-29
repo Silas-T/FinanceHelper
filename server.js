@@ -79,6 +79,9 @@ app.use('/api/analysis', require('./routes/analysis'));
 app.use('/api/asset-groups', require('./routes/assetGroups'));
 app.use('/api/assets', require('./routes/assets'));
 
+// Loans with repayment schedule and extra repayments
+app.use('/api/loans', require('./routes/loans'));
+
 // Dashboard: key figures, balances, recent and upcoming payments in one response
 app.use('/api/dashboard', require('./routes/dashboard'));
 
