@@ -362,12 +362,22 @@ on finished parts (accounts, transactions, categories), and all tables already e
 - **API:** `GET/POST /api/asset-groups`, `GET/POST /api/assets`, `GET/PUT/DELETE /api/assets/:id`,
   `GET/POST /api/assets/:id/valuations`, `DELETE /api/assets/:id/valuations/:valuationId`.
 
-### F9 – Loans (A)
+### F9 – Loans (A) – ✅ done
 - `services/loanCalc.js`: repayment schedule (annuity and fixed principal), remaining debt at a
-  date, interest paid, end date, extra repayments; unit tests with known examples.
-- Page **Loans**: form (amount, interest, term, start, type, optional linked asset and payment
-  account), remaining debt today, schedule table, extra repayments.
-- **Files:** `routes/loans.js`, `services/loanCalc.js`, `public/loans.html`, `public/js/pages/loans.js`.
+  date, interest paid and still due, end date, extra repayments (booked with the next regular
+  payment, so the loan ends earlier); unit tests with known examples (100,000 € at 4 % over
+  20 years = 605.98 € per month).
+- Page **Loans**: form (name, lender, amount, interest, payout date, term in years + months, type,
+  optional own monthly payment, linked asset and payment account) with a live preview; cards with
+  remaining debt today, progress, next/last payment, interest, equity in the financed asset;
+  schedule per year or month; extra repayments in a dialog.
+- The payments themselves are recorded as recurring expenses on the transactions page (tip on
+  the page), so account balances stay correct; the loans page tracks the remaining debt.
+- **Files:** `routes/loans.js`, `services/loanCalc.js`, `public/loans.html`, `public/js/pages/loans.js`,
+  `tests/loanCalc.test.js`, `tests/loans.test.js`.
+- **API:** `GET/POST /api/loans`, `POST /api/loans/preview`, `GET/PUT/DELETE /api/loans/:id`,
+  `GET /api/loans/:id/schedule`, `POST /api/loans/:id/extra-payments`,
+  `DELETE /api/loans/:id/extra-payments/:paymentId`.
 
 ### F10 – Net worth history & forecast (A)
 - Net worth per month = accounts + assets − loans, selectable period (6 M, 1 Y, 3 Y, 5 Y, all,
