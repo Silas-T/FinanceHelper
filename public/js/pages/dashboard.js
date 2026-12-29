@@ -15,6 +15,7 @@
  *
  * Charts are drawn as SVG so that every segment or bar can be a real <a>
  * link (keyboard accessible, opens in a new tab with a middle click, ...).
+ * The ring chart comes from js/svgCharts.js (shared with the assets page).
  * All text is inserted with textContent, never as HTML.
  */
 (() => {
@@ -126,39 +127,11 @@
     $('categories-more').href = '/overview?' + new URLSearchParams({ from: month.from, to: month.to });
     if (!hasData) return;
 
-    // Donut made of circle strokes: each slice is a dashed circle segment.
+    // Ring chart from js/svgCharts.js: every slice is a link
     const total = month.expense_cents;
-    const radius = 70;
-    const circumference = 2 * Math.PI * radius;
-    const chart = svg('svg', { viewBox: '0 0 200 200', role: 'group', 'aria-label': 'Expenses by category' });
-    let offset = 0;
-    for (const slice of slices) {
-      const length = (slice.cents / total) * circumference;
-      const link = svg('a', { href: slice.href, class: 'chart-link' });
-      const title = svg('title');
-      title.textContent = slice.label + ': ' + format.euro(slice.cents);
-      const segment = svg('circle', {
-        cx: 100, cy: 100, r: radius,
-        fill: 'none',
-        stroke: slice.color,
-        'stroke-width': 34,
-        // A tiny gap between slices (only when there is more than one)
-        'stroke-dasharray': Math.max(length - (slices.length > 1 ? 2 : 0), 0.5) + ' ' + circumference,
-        'stroke-dashoffset': -offset,
-        transform: 'rotate(-90 100 100)',
-      });
-      link.setAttribute('aria-label', title.textContent);
-      link.append(title, segment);
-      chart.append(link);
-      offset += length;
-    }
-    // Total in the middle of the donut
-    const label = svg('text', { x: 100, y: 96, 'text-anchor': 'middle', class: 'donut__label' });
-    label.textContent = 'Spent';
-    const value = svg('text', { x: 100, y: 118, 'text-anchor': 'middle', class: 'donut__value' });
-    value.textContent = format.euro(total);
-    chart.append(label, value);
-    box.replaceChildren(chart);
+    window.svgCharts.donut(box, slices.map((slice) => ({
+      ...slice, title: slice.label + ': ' + format.euro(slice.cents),
+    })), { ariaLabel: 'Expenses by category', centerLabel: 'Spent', centerValue: format.euro(total) });
 
     // Legend: same links as the segments, readable as a list
     legend.replaceChildren(...slices.map((slice) => {

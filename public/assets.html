@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assets – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body data-auth="required">
+  <div class="app">
+    <nav class="nav" id="app-nav" aria-label="Main navigation"></nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Assets</h1>
+        <button class="btn" type="button" id="new-asset-btn">+ New asset</button>
+      </div>
+
+      <!-- Messages for actions, e.g. "value updated" or a delete error -->
+      <div class="alert" id="page-alert" role="status" hidden></div>
+
+      <!-- Key figures of all assets -->
+      <section class="grid grid--3 section" aria-label="Summary">
+        <div class="card">
+          <div class="card__label">Total value</div>
+          <div class="card__value num" id="total-value">–</div>
+        </div>
+        <div class="card">
+          <div class="card__label">Gain / loss since purchase</div>
+          <div class="card__value num" id="total-gain">–</div>
+          <div class="muted small" id="total-gain-hint"></div>
+        </div>
+        <div class="card">
+          <div class="card__label">Assets</div>
+          <div class="card__value num" id="asset-count">–</div>
+        </div>
+      </section>
+
+      <!-- Form for creating and editing an asset (hidden until needed) -->
+      <section class="card section" id="asset-form-card" hidden aria-labelledby="asset-form-title">
+        <h2 id="asset-form-title">New asset</h2>
+
+        <form id="asset-form" class="form" novalidate>
+          <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" maxlength="60" placeholder="e.g. Flat in Leipzig, MSCI World ETF" aria-describedby="name-error" required>
+              <div class="form__error" id="name-error"></div>
+            </div>
+
+            <div class="form__field">
+              <label for="group_id">Group</label>
+              <div class="input-with-button">
+                <!-- Options are loaded from GET /api/asset-groups -->
+                <select id="group_id" name="group_id" aria-describedby="group_id-error" required>
+                  <option value="">Please choose…</option>
+                </select>
+                <button class="btn btn--secondary btn--small" type="button" id="new-group-btn">+ New group</button>
+              </div>
+              <div class="form__error" id="group_id-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field">
+              <label for="purchase_date">Purchase date</label>
+              <input id="purchase_date" name="purchase_date" type="date" aria-describedby="purchase_date-error" required>
+              <div class="form__error" id="purchase_date-error"></div>
+            </div>
+
+            <div class="form__field">
+              <!-- Euros in the form, the page script converts to cents for the API -->
+              <label for="purchase_price">Purchase price (€)</label>
+              <input id="purchase_price" name="purchase_price" type="text" inputmode="decimal" placeholder="250000.00" aria-describedby="purchase_price-error" required>
+              <div class="form__error" id="purchase_price-error"></div>
+            </div>
+          </div>
+
+          <div class="form__row">
+            <div class="form__field" id="current-value-field">
+              <label for="current_value">Current value (€) <span class="muted">(optional)</span></label>
+              <input id="current_value" name="current_value" type="text" inputmode="decimal" placeholder="Leave empty to use the purchase price" aria-describedby="current_value-hint current_value-error">
+              <div class="form__hint" id="current_value-hint">Saved as today's value. Later changes go through "Update value".</div>
+              <div class="form__error" id="current_value-error"></div>
+            </div>
+
+            <div class="form__field">
+              <label for="notes">Notes <span class="muted">(optional)</span></label>
+              <textarea id="notes" name="notes" rows="2" maxlength="500" aria-describedby="notes-error"></textarea>
+              <div class="form__error" id="notes-error"></div>
+            </div>
+          </div>
+
+          <div class="form__actions">
+            <button class="btn" type="submit" id="asset-submit">Create asset</button>
+            <button class="btn btn--secondary" type="button" id="asset-cancel">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Value per group: ring chart; each slice jumps to the group below -->
+      <section class="card section dashboard-panel" id="group-chart-card" aria-labelledby="group-chart-title" hidden>
+        <div class="dashboard-panel__head">
+          <h2 id="group-chart-title">Value by group</h2>
+        </div>
+        <p class="muted small">Click a group to jump to its assets</p>
+        <div class="group-chart">
+          <div class="donut" id="group-donut"></div>
+          <ul class="chart-legend" id="group-legend"></ul>
+        </div>
+      </section>
+
+      <!-- Assets, one section per group (filled by the script) -->
+      <div id="asset-groups"></div>
+      <p class="empty" id="asset-empty" hidden>
+        You have no assets yet. Add your flat, your ETF portfolio or your gold to see your whole wealth.
+      </p>
+
+      <!-- Asset groups: defaults + own groups with their expected yearly return -->
+      <details class="archived section" id="groups-section">
+        <summary>Asset groups (<span id="group-count">0</span>)</summary>
+        <p class="muted small">
+          The expected yearly return is used for the net worth forecast. Default groups cannot be changed;
+          add your own group if you need different values.
+        </p>
+        <div class="table-wrap">
+          <table class="table" id="group-table">
+            <thead>
+              <tr><th scope="col">Group</th><th scope="col" class="num">Expected return / year</th><th scope="col" class="num">Assets</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+
+      <!-- Dialog: record a new value of an asset -->
+      <dialog class="card confirm-dialog" id="valuation-dialog" aria-labelledby="valuation-title">
+        <h2 id="valuation-title">Update value</h2>
+        <form id="valuation-form" class="form" novalidate>
+          <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+          <div class="form__field">
+            <label for="valuation_date">Date</label>
+            <input id="valuation_date" name="date" type="date" aria-describedby="valuation_date-error" required>
+            <div class="form__error" id="valuation_date-error"></div>
+          </div>
+          <div class="form__field">
+            <label for="valuation_value">Value (€)</label>
+            <input id="valuation_value" name="value" type="text" inputmode="decimal" aria-describedby="valuation_value-hint valuation_value-error" required>
+            <div class="form__hint" id="valuation_value-hint">A second value on the same day replaces the first one.</div>
+            <div class="form__error" id="valuation_value-error"></div>
+          </div>
+          <div class="form__actions">
+            <button class="btn" type="submit">Save value</button>
+            <button class="btn btn--secondary" type="button" data-close-dialog>Cancel</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Dialog: create or edit an own asset group -->
+      <dialog class="card confirm-dialog" id="group-dialog" aria-labelledby="group-dialog-title">
+        <h2 id="group-dialog-title">New asset group</h2>
+        <form id="group-form" class="form" novalidate>
+          <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+          <div class="form__field">
+            <label for="group_name">Name</label>
+            <input id="group_name" name="name" type="text" maxlength="40" placeholder="e.g. Art, Watches" aria-describedby="group_name-error" required>
+            <div class="form__error" id="group_name-error"></div>
+          </div>
+          <div class="form__row">
+            <div class="form__field">
+              <label for="group_color">Colour</label>
+              <input id="group_color" name="color" type="color" value="#db2777" aria-describedby="group_color-error">
+              <div class="form__error" id="group_color-error"></div>
+            </div>
+            <div class="form__field">
+              <label for="group_return">Expected return per year (%)</label>
+              <input id="group_return" name="expected_return_pct" type="text" inputmode="decimal" value="0" aria-describedby="group_return-hint group_return-error">
+              <div class="form__hint" id="group_return-hint">Between −50 and 50, e.g. 4 or 2.5.</div>
+              <div class="form__error" id="group_return-error"></div>
+            </div>
+          </div>
+          <div class="form__actions">
+            <button class="btn" type="submit" id="group-submit">Create group</button>
+            <button class="btn btn--secondary" type="button" data-close-dialog>Cancel</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Dialog: confirm deleting an asset or a group -->
+      <dialog class="card confirm-dialog" id="delete-dialog" aria-labelledby="delete-title">
+        <h2 id="delete-title">Delete asset?</h2>
+        <p id="delete-description"></p>
+        <p class="alert alert--error" id="delete-error" role="alert" hidden></p>
+        <div class="form__actions">
+          <button type="button" class="btn btn--secondary" data-close-dialog autofocus>Cancel</button>
+          <button type="button" class="btn btn--danger" id="delete-confirm">Delete</button>
+        </div>
+      </dialog>
+    </main>
+  </div>
+
+  <!-- Shared scripts: API helper, formatting, form validation, navigation, login check -->
+  <script src="/js/api.js"></script>
+  <script src="/js/format.js"></script>
+  <script src="/js/formValidation.js"></script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/highlight.js"></script>
+  <script src="/js/svgCharts.js"></script>
+  <script src="/js/pages/assets.js"></script>
+</body>
+</html>
