@@ -13,8 +13,9 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
 - **Net worth history** over selectable periods and a **forecast** for the coming years
 - Predefined categories and groups plus user-defined ones
 
-> Status: project foundation, user accounts (sign-up, login, logout, protected pages),
-> categories and bank accounts are done. The full plan and the work split are in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
+> Status: accounts, transactions, the income & expense overview, the dashboard, assets, loans
+> and the net worth history with forecast are done; spending analysis with benchmarks and the
+> settings page are in progress. The full plan and the work split are in [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md).
 
 ## What already works
 
@@ -43,6 +44,11 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
   interest paid and still due, repayment schedule per year or month, extra repayments with the
   interest they save, live calculation while filling in the form; a loan can be linked to the
   financed asset (shows the equity in it) and to the account it is paid from
+- Net worth (accounts + assets − loans): history for 6 months to all time or a custom period as
+  a stacked chart (accounts and asset groups above zero, loans below, net worth as a line) with
+  a hover readout and a table view; forecast for 1–30 years with a pessimistic, realistic and
+  optimistic case – monthly savings suggested from your bookings, returns per asset group and
+  interest on savings adjustable, repaid loans free their payment
 - Responsive blue/white layout with sidebar (laptop) and burger menu (phone)
 
 ## Tech stack

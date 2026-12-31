@@ -379,11 +379,23 @@ on finished parts (accounts, transactions, categories), and all tables already e
   `GET /api/loans/:id/schedule`, `POST /api/loans/:id/extra-payments`,
   `DELETE /api/loans/:id/extra-payments/:paymentId`.
 
-### F10 – Net worth history & forecast (A)
-- Net worth per month = accounts + assets − loans, selectable period (6 M, 1 Y, 3 Y, 5 Y, all,
-  custom); forecast for 1–30 years with pessimistic / realistic / optimistic scenarios.
-- **Files:** `services/wealthCalc.js`, `services/forecast.js`, `routes/wealth.js`,
-  `public/wealth.html`, `public/js/pages/wealth.js`.
+### F10 – Net worth history & forecast (A) – ✅ done
+- Net worth = accounts + assets − loans at the start of the period, every month end and today;
+  selectable period (6 M, 1 Y, 3 Y, 5 Y, all, custom – starts at the first entry at the earliest).
+  Accounts include archived ones (their money still belongs to the user).
+- Chart: accounts and asset groups stacked above zero, loans below, net worth as a line; hover /
+  tap / arrow keys show all values at a date; table view. Drawn with `svgCharts.timeChart()`.
+- Forecast per month for 1–30 years: assets grow with the expected return of their group
+  (compound), cash with the interest on savings plus the monthly savings, loans follow their
+  schedule. Savings suggestion = recurring income − recurring expenses + average one-off bookings
+  of the last 12 months. If loan payments are recorded as expenses, a repaid loan's payment is
+  saved afterwards; otherwise payments are taken from the cash. Pessimistic / optimistic = all
+  returns −/+ a range (default 2 percentage points). Table per year.
+- **Files:** `services/wealthCalc.js`, `services/forecast.js`, `services/loans.js`, `routes/wealth.js`,
+  `public/wealth.html`, `public/js/pages/wealth.js`, `tests/wealthCalc.test.js`, `tests/wealth.test.js`.
+- **API:** `GET /api/wealth/history?from&to`, `GET /api/wealth/forecast?years&monthly_savings_cents&`
+  `savings_return_pct&spread_pct&loan_payments_in_expenses&return_<groupId>`.
+- **Links:** `/wealth?period=6m|1y|3y|5y|all`, `/wealth?from=…&to=…`, `/wealth#forecast`.
 
 ### F11 – Extend the dashboard (A)
 - Cards for net worth, assets and outstanding loans, 12-month net worth mini chart, all linked.

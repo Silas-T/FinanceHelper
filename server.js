@@ -82,6 +82,9 @@ app.use('/api/assets', require('./routes/assets'));
 // Loans with repayment schedule and extra repayments
 app.use('/api/loans', require('./routes/loans'));
 
+// Net worth history and forecast
+app.use('/api/wealth', require('./routes/wealth'));
+
 // Dashboard: key figures, balances, recent and upcoming payments in one response
 app.use('/api/dashboard', require('./routes/dashboard'));
 
