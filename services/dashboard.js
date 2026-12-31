@@ -6,6 +6,7 @@
  *   - services/balances.js      -> current account balances
  *   - services/transactions.js  -> transactions incl. expanded recurring dates
  *   - services/analysis.js      -> totals and category sums for a period
+ *   - services/wealthCalc.js    -> net worth today and over the last 12 months
  *
  * All amounts are integer cents, all dates "YYYY-MM-DD".
  */
@@ -14,12 +15,15 @@ const { todayIso } = require('../middleware/validate');
 const { getBalances } = require('./balances');
 const { transactionsInPeriod } = require('./transactions');
 const { summariseTransactions } = require('./analysis');
+const { historyDates, loadWealthData, netWorthSeries } = require('./wealthCalc');
+const { addMonths } = require('./loanCalc');
 
 const RECENT_LIMIT = 5;        // "last 5 transactions"
 const UPCOMING_DAYS = 30;      // recurring payments due in the next 30 days
 const UPCOMING_LIMIT = 8;      // keep the list short on the dashboard
 const TOP_CATEGORIES = 3;      // top 3 expense categories of the month
 const TREND_MONTHS = 6;        // small income vs. expenses chart
+const WEALTH_MONTHS = 12;      // net worth mini chart
 
 /** Adds days to an ISO date (UTC, so no daylight-saving surprises). */
 function addDays(iso, days) {
@@ -100,6 +104,28 @@ async function upcomingPayments(userId, today) {
 }
 
 /**
+ * Net worth today (accounts + assets − loans) and its value at the last
+ * 12 month ends, for the cards and the mini chart. Same numbers as the
+ * net worth page (/wealth).
+ */
+async function wealthOverview(userId, today) {
+  const data = await loadWealthData(userId);
+  const points = netWorthSeries(data, historyDates(addMonths(today, -WEALTH_MONTHS), today));
+  const now = points.at(-1);
+  return {
+    net_cents: now.net_cents,
+    accounts_cents: now.accounts_cents,
+    assets_cents: now.assets_cents,
+    loans_cents: now.loans_cents,
+    asset_count: data.assets.length,
+    loan_count: data.loans.filter((loan) => loan.rows.some((row) => row.date > today) && loan.start_date <= today).length,
+    change_cents: now.net_cents - points[0].net_cents,
+    since: points[0].date,
+    trend: points.map((point) => ({ date: point.date, cents: point.net_cents })),
+  };
+}
+
+/**
  * Builds the complete dashboard for one user.
  * @param {number} userId
  * @param {string} [today] "YYYY-MM-DD" (parameter so tests could fix the date)
@@ -108,12 +134,13 @@ async function buildDashboard(userId, today = todayIso()) {
   const month = { from: monthStart(today), to: today };
   const trend = { from: monthStart(today, TREND_MONTHS - 1), to: today };
 
-  const [accounts, monthSummary, trendSummary, recent, upcoming] = await Promise.all([
+  const [accounts, monthSummary, trendSummary, recent, upcoming, wealth] = await Promise.all([
     accountOverview(userId, today),
     summariseTransactions(transactionsInPeriod(userId, month), month),
     summariseTransactions(transactionsInPeriod(userId, trend), trend),
     recentTransactions(userId, today),
     upcomingPayments(userId, today),
+    wealthOverview(userId, today),
   ]);
 
   // Top 3 expense categories; the rest is summed up as "other".
@@ -136,6 +163,7 @@ async function buildDashboard(userId, today = todayIso()) {
     trend: { ...trend, months: trendSummary.months },
     recent_transactions: recent,
     upcoming,
+    wealth,
   };
 }
 

@@ -65,6 +65,9 @@ test('a new user gets an empty dashboard', async () => {
   assert.deepEqual(body.recent_transactions, []);
   assert.deepEqual(body.upcoming.payments, []);
   assert.equal(body.trend.months.length, 6);
+  assert.equal(body.wealth.net_cents, 0);
+  assert.equal(body.wealth.trend.length, 13); // a year ago, 11 month ends, today
+  assert.ok(body.wealth.trend.every((point) => point.cents === 0));
 });
 
 test('dashboard combines balances, month totals, top categories and payments', async () => {
@@ -120,4 +123,31 @@ test('users never see the dashboard data of others', async () => {
   assert.deepEqual(body.accounts, []);
   assert.deepEqual(body.recent_transactions, []);
   assert.deepEqual(body.upcoming.payments, []);
+});
+
+test('dashboard shows the same net worth as the net worth page', async () => {
+  const groups = (await request('GET', '/asset-groups', { cookie: alice })).body;
+  await request('POST', '/assets', {
+    cookie: alice,
+    body: { name: 'ETF', group_id: groups[0].id, purchase_date: today, purchase_price_cents: 500000 },
+  });
+  await request('POST', '/loans', {
+    cookie: alice,
+    body: { name: 'Car', principal_cents: 300000, interest_rate_pct: 4, start_date: today, term_months: 36, loan_type: 'annuity' },
+  });
+  const { body } = await request('GET', '/dashboard', { cookie: alice });
+  const history = (await request('GET', '/wealth/history', { cookie: alice })).body;
+  const now = history.points.at(-1);
+  assert.equal(body.wealth.net_cents, now.net_cents);
+  assert.equal(body.wealth.assets_cents, 500000);
+  assert.equal(body.wealth.loans_cents, 300000);
+  assert.equal(body.wealth.net_cents, body.total_balance_cents + 500000 - 300000);
+  assert.equal(body.wealth.asset_count, 1);
+  assert.equal(body.wealth.loan_count, 1);
+  assert.equal(body.wealth.trend.at(-1).cents, body.wealth.net_cents);
+  assert.equal(body.wealth.change_cents, body.wealth.net_cents - body.wealth.trend[0].cents);
+
+  const other = (await request('GET', '/dashboard', { cookie: bob })).body;
+  assert.equal(other.wealth.net_cents, 0);
+  assert.equal(other.wealth.asset_count, 0);
 });
