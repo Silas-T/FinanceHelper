@@ -100,7 +100,14 @@ async function upcomingPayments(userId, today) {
     if (entry.is_recurring) entries.push(entry);
   }
   entries.sort((a, b) => a.occurrence_date.localeCompare(b.occurrence_date) || a.id - b.id);
-  return { ...period, payments: entries.slice(0, UPCOMING_LIMIT).map(toListEntry) };
+  // Count and net sum of ALL payments in the 30 days (the list itself is shortened)
+  const netCents = entries.reduce((sum, entry) => sum + (entry.kind === 'income' ? 1 : -1) * entry.amount_cents, 0);
+  return {
+    ...period,
+    count: entries.length,
+    net_cents: netCents,
+    payments: entries.slice(0, UPCOMING_LIMIT).map(toListEntry),
+  };
 }
 
 /**

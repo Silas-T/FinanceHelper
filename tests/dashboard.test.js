@@ -116,6 +116,8 @@ test('dashboard combines balances, month totals, top categories and payments', a
   assert.deepEqual(dates, [0, 7, 14, 21, 28].map((days) => addDays(today, days)));
   assert.ok(body.upcoming.payments.every((entry) => entry.id === weekly.id));
   assert.equal(body.upcoming.to, addDays(today, 30));
+  assert.equal(body.upcoming.count, 5);
+  assert.equal(body.upcoming.net_cents, -5000);
 });
 
 test('users never see the dashboard data of others', async () => {
