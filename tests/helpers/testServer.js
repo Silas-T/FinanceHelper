@@ -12,20 +12,48 @@
  */
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 
 /**
- * Starts a server on a random port and waits until /api/health answers.
+ * Asks the operating system for a port that is free right now.
+ * (A random number could hit a port that another test file or a running
+ * dev server already uses – then the tests would talk to the wrong server.)
+ */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.unref();
+    probe.on('error', reject);
+    probe.listen(0, () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+/**
+ * Starts a server on a free port and waits until /api/health answers.
+ * If the port was taken in the meantime the child exits; then it tries again
+ * with a new port.
  * @returns {Promise<{ request: Function, stop: Function, base: string, dbUrl: string }>}
  *   dbUrl lets a test write rows directly (e.g. transactions before their API exists)
  */
 async function startTestServer() {
-  const port = 3100 + Math.floor(Math.random() * 5000);
-  const base = `http://localhost:${port}/api`;
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'financehelper-test-'));
   const dbUrl = `file:${path.join(tmpDir, 'test.db')}`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const server = await spawnServer(await freePort(), tmpDir, dbUrl);
+    if (server) return server;
+  }
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+  throw new Error('Test server did not start');
+}
 
+/** Starts server.js on `port`; resolves to null if it exits before answering. */
+async function spawnServer(port, tmpDir, dbUrl) {
+  const base = `http://localhost:${port}/api`;
   const child = spawn(process.execPath, ['server.js'], {
     cwd: path.join(__dirname, '..', '..'),
     env: {
@@ -62,23 +90,26 @@ async function startTestServer() {
     };
   }
 
+  let exited = false;
+  child.on('exit', () => { exited = true; });
+
   function stop() {
     child.kill();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 
-  // Wait until the health check answers (max. ~10 s)
-  for (let i = 0; i < 100; i++) {
+  // Wait until OUR server answers the health check (max. ~10 s)
+  for (let i = 0; i < 100 && !exited; i++) {
     try {
       const res = await fetch(`${base}/health`);
-      if (res.ok) return { request, stop, base, dbUrl };
+      if (res.ok && !exited) return { request, stop, base, dbUrl };
     } catch {
       /* server not up yet */
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  stop();
-  throw new Error('Test server did not start');
+  child.kill();
+  return null;
 }
 
 /**
