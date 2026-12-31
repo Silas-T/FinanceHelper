@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Net worth – FinanceHelper</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+</head>
+<body data-auth="required">
+  <div class="app">
+    <nav class="nav" id="app-nav" aria-label="Main navigation"></nav>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Net worth</h1>
+        <a class="btn btn--secondary" href="#forecast">Forecast</a>
+      </div>
+
+      <div class="alert" id="page-alert" role="status" hidden></div>
+
+      <!-- Shown to users without accounts, assets or loans -->
+      <section class="card section" id="wealth-empty" hidden>
+        <h2>Nothing to show yet</h2>
+        <p class="muted">
+          Your net worth is what your accounts and assets are worth minus your loans.
+          Add an <a href="/accounts?new=1">account</a>, an <a href="/assets?new=1">asset</a>
+          or a <a href="/loans?new=1">loan</a> to see it here.
+        </p>
+      </section>
+
+      <!-- Period of the history: presets and a custom range (scopes the cards and the chart below) -->
+      <div class="period-bar" role="group" aria-label="Period">
+        <button type="button" class="btn btn--small btn--secondary view-switch" data-period="6m" aria-pressed="false">6 M</button>
+        <button type="button" class="btn btn--small btn--secondary view-switch" data-period="1y" aria-pressed="true">1 Y</button>
+        <button type="button" class="btn btn--small btn--secondary view-switch" data-period="3y" aria-pressed="false">3 Y</button>
+        <button type="button" class="btn btn--small btn--secondary view-switch" data-period="5y" aria-pressed="false">5 Y</button>
+        <button type="button" class="btn btn--small btn--secondary view-switch" data-period="all" aria-pressed="false">All</button>
+        <button type="button" class="btn btn--small btn--secondary view-switch" data-period="custom" aria-pressed="false" aria-controls="period-form">Custom</button>
+      </div>
+
+      <form class="period-form card" id="period-form" novalidate hidden aria-label="Custom period">
+        <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+        <div class="form__field">
+          <label for="period_from">From</label>
+          <input id="period_from" name="from" type="date" aria-describedby="period_from-error" required>
+          <div class="form__error" id="period_from-error"></div>
+        </div>
+        <div class="form__field">
+          <label for="period_to">To</label>
+          <input id="period_to" name="to" type="date" aria-describedby="period_to-error" required>
+          <div class="form__error" id="period_to-error"></div>
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn">Show period</button>
+        </div>
+      </form>
+
+      <!-- Key figures today, each linked to its page -->
+      <section class="grid grid--4 section" aria-label="Net worth today" id="wealth-cards">
+        <div class="card">
+          <div class="card__label">Net worth today</div>
+          <div class="card__value num" id="net-today">–</div>
+          <div class="card__delta" id="net-change"></div>
+        </div>
+        <div class="card">
+          <div class="card__label">Accounts</div>
+          <div class="card__value num"><a href="/accounts" id="accounts-today">–</a></div>
+          <div class="muted small">balances of all accounts</div>
+        </div>
+        <div class="card">
+          <div class="card__label">Assets</div>
+          <div class="card__value num"><a href="/assets" id="assets-today">–</a></div>
+          <div class="muted small">current values</div>
+        </div>
+        <div class="card">
+          <div class="card__label">Loans</div>
+          <div class="card__value num"><a href="/loans" id="loans-today">–</a></div>
+          <div class="muted small">outstanding debt</div>
+        </div>
+      </section>
+
+      <!-- History chart -->
+      <section class="card section" aria-labelledby="history-title" id="history">
+        <h2 id="history-title">Net worth over time</h2>
+        <p class="muted small" id="history-period"></p>
+        <div class="time-chart" id="history-chart"></div>
+        <p class="muted small">
+          Hover, tap or use the arrow keys on the chart to see all values at a date.
+          Loans are shown below the zero line.
+        </p>
+        <details class="table-details">
+          <summary>Show as table</summary>
+          <div class="table-wrap">
+            <table class="table" id="history-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col" class="num">Accounts</th>
+                  <th scope="col" class="num">Assets</th>
+                  <th scope="col" class="num">Loans</th>
+                  <th scope="col" class="num">Net worth</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- Forecast -->
+      <section class="card section" aria-labelledby="forecast-title" id="forecast">
+        <h2 id="forecast-title">Forecast</h2>
+        <p class="muted small">
+          An estimate of how your net worth could develop with your current savings and the expected
+          returns of your asset groups – not a promise. The range shows a pessimistic and an optimistic
+          case with lower and higher returns.
+        </p>
+
+        <form class="form forecast-form" id="forecast-form" novalidate>
+          <div class="alert alert--error" data-form-alert role="alert" hidden></div>
+          <div class="form__row">
+            <div class="form__field">
+              <label for="years">Years: <strong id="years-output">10</strong></label>
+              <input id="years" name="years" type="range" min="1" max="30" step="1" value="10" aria-describedby="years-error">
+              <div class="form__error" id="years-error"></div>
+            </div>
+            <div class="form__field">
+              <label for="monthly_savings">Savings per month (€)</label>
+              <input id="monthly_savings" name="monthly_savings" type="text" inputmode="decimal" data-euro aria-describedby="savings-explain monthly_savings-error">
+              <p class="muted savings-explain" id="savings-explain"></p>
+              <button type="button" class="btn btn--small btn--secondary" id="savings-reset" hidden>Use the suggestion</button>
+              <div class="form__error" id="monthly_savings-error"></div>
+            </div>
+            <div class="form__field">
+              <label for="savings_return_pct">Interest on savings (% per year)</label>
+              <input id="savings_return_pct" name="savings_return_pct" type="text" inputmode="decimal" value="0" aria-describedby="savings_return_pct-hint savings_return_pct-error">
+              <div class="form__hint" id="savings_return_pct-hint">For money kept on your accounts.</div>
+              <div class="form__error" id="savings_return_pct-error"></div>
+            </div>
+            <div class="form__field">
+              <label for="spread_pct">Range (± percentage points)</label>
+              <input id="spread_pct" name="spread_pct" type="text" inputmode="decimal" value="2" aria-describedby="spread_pct-hint spread_pct-error">
+              <div class="form__hint" id="spread_pct-hint">How much lower / higher all returns are in the pessimistic / optimistic case.</div>
+              <div class="form__error" id="spread_pct-error"></div>
+            </div>
+          </div>
+
+          <div class="form__check" id="loan-check" hidden>
+            <label>
+              <input type="checkbox" name="loan_payments_in_expenses" id="loan_payments_in_expenses" checked>
+              My loan payments are recorded as (recurring) expenses
+            </label>
+            <div class="form__hint">If so, they are already part of the savings, and a repaid loan's payment is saved afterwards.</div>
+          </div>
+
+          <details class="forecast-returns" id="forecast-returns" hidden>
+            <summary>Expected return per asset group</summary>
+            <div class="forecast-returns__list" id="returns-list"></div>
+          </details>
+        </form>
+
+        <!-- Result: value after the chosen years -->
+        <div class="grid grid--3 section" id="forecast-cards" aria-live="polite">
+          <div class="card">
+            <div class="card__label" id="forecast-label">In 10 years (realistic)</div>
+            <div class="card__value num" id="forecast-realistic">–</div>
+          </div>
+          <div class="card">
+            <div class="card__label">Pessimistic</div>
+            <div class="card__value num" id="forecast-pessimistic">–</div>
+          </div>
+          <div class="card">
+            <div class="card__label">Optimistic</div>
+            <div class="card__value num" id="forecast-optimistic">–</div>
+          </div>
+        </div>
+
+        <div class="time-chart" id="forecast-chart"></div>
+
+        <h3>Year by year</h3>
+        <div class="table-wrap">
+          <table class="table" id="forecast-table">
+            <thead>
+              <tr>
+                <th scope="col">After</th>
+                <th scope="col" class="num">Pessimistic</th>
+                <th scope="col" class="num">Realistic</th>
+                <th scope="col" class="num">Optimistic</th>
+                <th scope="col" class="num">Accounts</th>
+                <th scope="col" class="num">Assets</th>
+                <th scope="col" class="num">Loans</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted small">Accounts, assets and loans in the table belong to the realistic case.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/format.js"></script>
+  <script src="/js/formValidation.js"></script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/svgCharts.js"></script>
+  <script src="/js/pages/wealth.js"></script>
+</body>
+</html>
