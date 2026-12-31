@@ -43,88 +43,127 @@
           </ol>
         </section>
 
-        <!-- Key figures (each card is a link) -->
-        <section class="grid grid--4 section" aria-label="Key figures">
-          <a class="card card--link" id="kpi-balance" href="/accounts">
-            <span class="card__label">Total balance</span>
-            <span class="card__value num" id="kpi-balance-value">–</span>
-            <span class="card__hint" id="kpi-balance-hint"></span>
+        <!-- 1. Always visible: net worth with its last 12 months (links to the net worth page) -->
+        <a class="card card--link wealth-hero section" id="wealth-hero" href="/wealth">
+          <span class="wealth-hero__text">
+            <span class="card__label">Net worth</span>
+            <span class="wealth-hero__value num" id="wealth-net">–</span>
+            <span class="card__delta" id="wealth-change"></span>
+          </span>
+          <span class="wealth-hero__chart sparkline" id="wealth-sparkline" aria-hidden="true"></span>
+        </a>
+
+        <!-- 2. Always visible: compact key figures, each tile is a link -->
+        <section class="kpi-grid section" aria-label="Key figures">
+          <a class="card card--link kpi" id="kpi-balance" href="/accounts">
+            <span class="card__label">Accounts</span>
+            <span class="kpi__value num" id="kpi-balance-value">–</span>
+            <span class="kpi__hint" id="kpi-balance-hint"></span>
           </a>
-          <a class="card card--link" id="kpi-income" href="/transactions?kind=income">
+          <a class="card card--link kpi" id="kpi-assets" href="/assets">
+            <span class="card__label">Assets</span>
+            <span class="kpi__value num" id="kpi-assets-value">–</span>
+            <span class="kpi__hint" id="kpi-assets-hint"></span>
+          </a>
+          <a class="card card--link kpi" id="kpi-loans" href="/loans">
+            <span class="card__label">Loans</span>
+            <span class="kpi__value num" id="kpi-loans-value">–</span>
+            <span class="kpi__hint" id="kpi-loans-hint"></span>
+          </a>
+          <a class="card card--link kpi" id="kpi-income" href="/transactions?kind=income">
             <span class="card__label">Income this month</span>
-            <span class="card__value num positive" id="kpi-income-value">–</span>
-            <span class="card__hint">View income transactions</span>
+            <span class="kpi__value num positive" id="kpi-income-value">–</span>
+            <span class="kpi__hint">View income</span>
           </a>
-          <a class="card card--link" id="kpi-expenses" href="/transactions?kind=expense">
+          <a class="card card--link kpi" id="kpi-expenses" href="/transactions?kind=expense">
             <span class="card__label">Expenses this month</span>
-            <span class="card__value num negative" id="kpi-expenses-value">–</span>
-            <span class="card__hint">View expense transactions</span>
+            <span class="kpi__value num negative" id="kpi-expenses-value">–</span>
+            <span class="kpi__hint">View expenses</span>
           </a>
-          <a class="card card--link" id="kpi-savings" href="/overview">
-            <span class="card__label">Savings rate this month</span>
-            <span class="card__value num" id="kpi-savings-value">–</span>
-            <span class="card__hint" id="kpi-savings-hint">Open income &amp; expenses</span>
+          <a class="card card--link kpi" id="kpi-savings" href="/overview">
+            <span class="card__label">Savings rate</span>
+            <span class="kpi__value num" id="kpi-savings-value">–</span>
+            <span class="kpi__hint" id="kpi-savings-hint">Open income &amp; expenses</span>
           </a>
         </section>
 
-        <!-- Charts -->
-        <section class="grid grid--2 section" aria-label="Charts">
-          <article class="card dashboard-panel">
-            <div class="dashboard-panel__head">
-              <h2>Top expense categories</h2>
-              <a class="small" id="categories-more" href="/overview">Full breakdown →</a>
-            </div>
-            <p class="muted small">This month · click a segment for its transactions</p>
-            <div class="donut" id="category-donut"></div>
-            <ul class="chart-legend" id="category-legend"></ul>
-            <p class="muted" id="category-empty" hidden>No expenses this month yet.</p>
-          </article>
-
-          <article class="card dashboard-panel">
-            <div class="dashboard-panel__head">
-              <h2>Income vs. expenses</h2>
-              <a class="small" id="trend-more" href="/overview">Full overview →</a>
-            </div>
-            <p class="muted small">Last 6 months · click a month for its details</p>
-            <div class="trend-chart" id="trend-chart"></div>
-            <p class="muted" id="trend-empty" hidden>No income or expenses in the last 6 months yet.</p>
-            <ul class="chart-legend chart-legend--inline" id="trend-legend" aria-hidden="true">
-              <li><span class="category-dot chart-income"></span>Income</li>
-              <li><span class="category-dot chart-expense"></span>Expenses</li>
-            </ul>
-          </article>
-        </section>
-
-        <!-- Lists -->
-        <section class="grid grid--2 section" aria-label="Accounts and upcoming payments">
-          <article class="card dashboard-panel">
-            <div class="dashboard-panel__head">
-              <h2>Account balances</h2>
-              <a class="small" href="/accounts">Manage accounts →</a>
-            </div>
-            <ul class="link-list" id="account-list"></ul>
-            <p class="muted" id="account-empty" hidden>No accounts yet. <a href="/accounts?new=1">Add an account</a></p>
-          </article>
-
-          <article class="card dashboard-panel">
-            <div class="dashboard-panel__head">
+        <!--
+          3. Sections that can be folded. The line next to each title sums the section up,
+          so it informs even when closed. Open on laptops, closed on phones; the page
+          remembers what the user opened or closed (js/pages/dashboard.js).
+        -->
+        <div class="dash-sections">
+          <details class="card dash-section" data-section="upcoming" id="section-upcoming">
+            <summary class="dash-section__head">
               <h2>Upcoming payments</h2>
-              <a class="small" href="/transactions?view=recurring">All recurring →</a>
+              <span class="dash-section__summary" id="upcoming-summary"></span>
+            </summary>
+            <div class="dash-section__body">
+              <p class="muted small dash-section__note">
+                Recurring payments due in the next 30 days ·
+                <a href="/transactions?view=recurring">All recurring →</a>
+              </p>
+              <ul class="link-list" id="upcoming-list"></ul>
+              <p class="muted" id="upcoming-empty" hidden>Nothing due in the next 30 days.</p>
             </div>
-            <p class="muted small">Recurring payments due in the next 30 days</p>
-            <ul class="link-list" id="upcoming-list"></ul>
-            <p class="muted" id="upcoming-empty" hidden>Nothing due in the next 30 days.</p>
-          </article>
-        </section>
+          </details>
 
-        <section class="card dashboard-panel section" aria-labelledby="recent-title">
-          <div class="dashboard-panel__head">
-            <h2 id="recent-title">Recent transactions</h2>
-            <a class="small" href="/transactions">Show all →</a>
-          </div>
-          <ul class="link-list" id="recent-list"></ul>
-          <p class="muted" id="recent-empty" hidden>No transactions yet. <a href="/transactions?new=1">Add your first one</a></p>
-        </section>
+          <details class="card dash-section" data-section="accounts" id="section-accounts">
+            <summary class="dash-section__head">
+              <h2>Account balances</h2>
+              <span class="dash-section__summary" id="accounts-summary"></span>
+            </summary>
+            <div class="dash-section__body">
+              <p class="muted small dash-section__note"><a href="/accounts">Manage accounts →</a></p>
+              <ul class="link-list" id="account-list"></ul>
+              <p class="muted" id="account-empty" hidden>No accounts yet. <a href="/accounts?new=1">Add an account</a></p>
+            </div>
+          </details>
+
+          <details class="card dash-section dash-section--wide" data-section="spending" id="section-spending">
+            <summary class="dash-section__head">
+              <h2>Spending</h2>
+              <span class="dash-section__summary" id="spending-summary"></span>
+            </summary>
+            <div class="dash-section__body dash-section__charts">
+              <div>
+                <h3 class="dash-section__subtitle">Top expense categories this month</h3>
+                <p class="muted small dash-section__note">
+                  Click a segment for its transactions ·
+                  <a id="categories-more" href="/overview">Full breakdown →</a>
+                </p>
+                <div class="donut" id="category-donut"></div>
+                <ul class="chart-legend" id="category-legend"></ul>
+                <p class="muted" id="category-empty" hidden>No expenses this month yet.</p>
+              </div>
+              <div>
+                <h3 class="dash-section__subtitle">Income vs. expenses, last 6 months</h3>
+                <p class="muted small dash-section__note">
+                  Click a month for its details ·
+                  <a id="trend-more" href="/overview">Full overview →</a>
+                </p>
+                <div class="trend-chart" id="trend-chart"></div>
+                <p class="muted" id="trend-empty" hidden>No income or expenses in the last 6 months yet.</p>
+                <ul class="chart-legend chart-legend--inline" id="trend-legend" aria-hidden="true">
+                  <li><span class="category-dot chart-income"></span>Income</li>
+                  <li><span class="category-dot chart-expense"></span>Expenses</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="card dash-section dash-section--wide" data-section="recent" id="section-recent">
+            <summary class="dash-section__head">
+              <h2>Recent transactions</h2>
+              <span class="dash-section__summary" id="recent-summary"></span>
+            </summary>
+            <div class="dash-section__body">
+              <p class="muted small dash-section__note"><a href="/transactions">Show all →</a></p>
+              <ul class="link-list" id="recent-list"></ul>
+              <p class="muted" id="recent-empty" hidden>No transactions yet. <a href="/transactions?new=1">Add your first one</a></p>
+            </div>
+          </details>
+        </div>
       </div>
     </main>
   </div>

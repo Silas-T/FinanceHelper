@@ -3,8 +3,17 @@
  * ----------------------------
  * Fills the dashboard with the data from GET /api/dashboard.
  *
+ * Layout (compact, so it stays an overview on phones too):
+ *   1. net worth with a 12-month mini chart            (always visible)
+ *   2. six small key figure tiles                      (always visible)
+ *   3. foldable sections: upcoming payments, spending, accounts, recent
+ *      transactions – each with a one-line summary next to its title, so it
+ *      informs even when closed. Open on wide screens, closed on phones;
+ *      what the user opens or closes is remembered (localStorage).
+ *
  * Everything on the page is a link to the page with more details:
- *   - key figure cards     -> accounts / filtered transactions / overview
+ *   - net worth            -> net worth page
+ *   - key figure tiles     -> accounts / assets / loans / filtered transactions / overview
  *   - donut segments       -> transactions of that category this month
  *   - month bars           -> overview for that month
  *   - account rows         -> the account card on the accounts page
@@ -74,14 +83,23 @@
   }
 
   function renderKeyFigures(data) {
-    const { month } = data;
+    const { month, wealth } = data;
     const period = { from: month.from, to: month.to };
 
     const balance = $('kpi-balance-value');
     balance.textContent = format.euro(data.total_balance_cents);
     balance.classList.toggle('negative', data.total_balance_cents < 0);
     const count = data.accounts.length;
-    $('kpi-balance-hint').textContent = count === 1 ? 'Across 1 account' : 'Across ' + count + ' accounts';
+    $('kpi-balance-hint').textContent = count === 1 ? '1 account' : count + ' accounts';
+
+    $('kpi-assets-value').textContent = format.euro(wealth.assets_cents);
+    $('kpi-assets-hint').textContent = wealth.asset_count === 0 ? 'Add your first asset'
+      : wealth.asset_count === 1 ? '1 asset' : wealth.asset_count + ' assets';
+    $('kpi-assets').href = wealth.asset_count === 0 ? '/assets?new=1' : '/assets';
+
+    $('kpi-loans-value').textContent = format.euro(wealth.loans_cents);
+    $('kpi-loans-hint').textContent = wealth.loan_count === 0 ? 'No running loans'
+      : wealth.loan_count === 1 ? '1 running loan' : wealth.loan_count + ' running loans';
 
     $('kpi-income-value').textContent = format.euro(month.income_cents);
     $('kpi-income').href = transactionsUrl({ ...period, kind: 'income' });
@@ -93,8 +111,92 @@
     savings.textContent = month.savings_rate_pct === null ? '—' : percent.format(month.savings_rate_pct / 100);
     savings.classList.toggle('negative', month.savings_rate_pct !== null && month.savings_rate_pct < 0);
     savings.classList.toggle('positive', month.savings_rate_pct !== null && month.savings_rate_pct > 0);
-    $('kpi-savings-hint').textContent = 'Balance ' + format.euro(month.balance_cents) + ' · open overview';
+    $('kpi-savings-hint').textContent = 'Balance ' + format.euro(month.balance_cents);
     $('kpi-savings').href = '/overview?' + new URLSearchParams(period);
+  }
+
+  /** Net worth today, its change over 12 months and the mini chart */
+  function renderWealth(data) {
+    const { wealth } = data;
+    const net = $('wealth-net');
+    net.textContent = format.euro(wealth.net_cents);
+    net.classList.toggle('negative', wealth.net_cents < 0);
+    const change = $('wealth-change');
+    const sign = wealth.change_cents > 0 ? '+' : wealth.change_cents < 0 ? '−' : '±';
+    change.textContent = sign + format.euro(Math.abs(wealth.change_cents)) + ' since ' + format.date(wealth.since);
+    change.className = 'card__delta ' + (wealth.change_cents > 0 ? 'positive' : wealth.change_cents < 0 ? 'negative' : 'muted');
+    $('wealth-hero').setAttribute('aria-label', 'Net worth ' + format.euro(wealth.net_cents) + ', '
+      + change.textContent + ' – open the net worth page');
+    window.svgCharts.sparkline($('wealth-sparkline'), wealth.trend, {
+      ariaLabel: 'Net worth over the last 12 months',
+      rising: wealth.change_cents >= 0,
+    });
+  }
+
+  /** The one-line summaries next to the section titles */
+  function renderSummaries(data) {
+    const { upcoming, month } = data;
+    $('upcoming-summary').textContent = upcoming.count === 0 ? 'nothing due in 30 days'
+      : (upcoming.count === 1 ? '1 payment' : upcoming.count + ' payments') + ' in 30 days · '
+        + (upcoming.net_cents < 0 ? '−' : '+') + format.euro(Math.abs(upcoming.net_cents));
+
+    const top = data.top_expense_categories[0];
+    $('spending-summary').textContent = month.expense_cents === 0 ? 'no expenses this month yet'
+      : format.euro(month.expense_cents) + ' this month'
+        + (top ? ' · most: ' + top.name + ' ' + percent.format(top.total_cents / month.expense_cents) : '');
+
+    $('accounts-summary').textContent = data.accounts.length === 0 ? 'no accounts yet'
+      : (data.accounts.length === 1 ? '1 account' : data.accounts.length + ' accounts')
+        + ' · ' + format.euro(data.total_balance_cents);
+
+    const last = data.recent_transactions[0];
+    $('recent-summary').textContent = last
+      ? 'last: ' + (last.description || last.category_name) + ' ' + signedEuro(last) + ' · ' + format.date(last.occurrence_date)
+      : 'no transactions yet';
+  }
+
+  // ---------- Foldable sections ----------
+
+  const SECTION_KEY = 'fh.dashboard.sections';
+  const WIDE = window.matchMedia('(min-width: 900px)');
+
+  function savedSections() {
+    try {
+      return JSON.parse(localStorage.getItem(SECTION_KEY)) || {};
+    } catch {
+      return {}; // storage blocked or broken: fall back to the defaults
+    }
+  }
+
+  /**
+   * Opens or closes each section: what the user chose last time, otherwise
+   * open on wide screens and closed on phones.
+   */
+  function setupSections() {
+    const saved = savedSections();
+    document.querySelectorAll('.dash-section').forEach((section) => {
+      const name = section.dataset.section;
+      section.open = name in saved ? saved[name] : WIDE.matches;
+      // Only clicks by the user are remembered (not the line above)
+      section.querySelector('summary').addEventListener('click', () => {
+        setTimeout(() => {
+          const state = savedSections();
+          state[name] = section.open;
+          try {
+            localStorage.setItem(SECTION_KEY, JSON.stringify(state));
+          } catch {
+            // Not remembered – the page still works
+          }
+        });
+      });
+    });
+  }
+
+  /** A link like /dashboard#recent-list opens the section around its target */
+  function openSectionOfHash() {
+    const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    const section = target && target.closest('.dash-section');
+    if (section) section.open = true;
   }
 
   // ---------- Donut: top expense categories ----------
@@ -297,7 +399,11 @@
       typeLabels = Object.fromEntries(types.map((t) => [t.value, t.label]));
       renderHeader(data);
       renderGettingStarted(data);
+      setupSections();
+      openSectionOfHash();
+      renderWealth(data);
       renderKeyFigures(data);
+      renderSummaries(data);
       renderCategories(data);
       renderTrend(data);
       renderAccounts(data);

@@ -552,3 +552,63 @@ tr.is-highlighted { outline-offset: -3px; }
 .table td.strong { font-weight: 700; }
 #forecast-table td, #forecast-table th, #history-table td, #history-table th { white-space: nowrap; }
 .time-chart + h3 { margin-top: var(--space-6); }
+
+/* ==================================================================
+   Dashboard: compact layout (net worth, key figure tiles, foldable sections)
+   ================================================================== */
+/* Net worth: value on the left, 12-month mini chart on the right */
+.wealth-hero { flex-direction: row; align-items: center; gap: var(--space-4); }
+.wealth-hero__text { display: grid; gap: 2px; flex: none; }
+.wealth-hero__value { font-size: clamp(1.6rem, 7vw, 2.25rem); font-weight: 700; line-height: 1.15; }
+.wealth-hero__chart.sparkline { flex: 1; min-width: 80px; height: 56px; margin: 0; }
+
+/* Six small tiles: 2 columns on phones, 3 on tablets, 6 on wide screens */
+.kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+@media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.kpi { padding: var(--space-3); gap: 2px; min-width: 0; }
+.kpi .card__label { font-size: 0.78rem; }
+.kpi__value { font-size: clamp(1rem, 4.4vw, 1.25rem); font-weight: 700; overflow-wrap: anywhere; }
+.kpi__hint { font-size: 0.75rem; color: var(--color-text-muted); }
+
+/* Foldable sections: summary line next to the title, chevron on the right */
+.dash-sections { display: grid; gap: var(--space-3); }
+@media (min-width: 900px) {
+  .dash-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+  .dash-section--wide { grid-column: 1 / -1; }
+}
+.dash-section { padding: 0; min-width: 0; }
+.dash-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) calc(var(--space-4) + 24px) var(--space-3) var(--space-4);
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius);
+}
+.dash-section__head::-webkit-details-marker { display: none; }
+.dash-section__head::after {
+  content: "";
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.15s;
+}
+.dash-section[open] > .dash-section__head::after { transform: translateY(-30%) rotate(-135deg); }
+.dash-section__head:hover { background: var(--color-primary-soft); }
+.dash-section__head:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.dash-section__head h2 { margin: 0; font-size: 1.05rem; }
+.dash-section__summary { font-size: 0.85rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.dash-section__body { padding: 0 var(--space-4) var(--space-4); }
+.dash-section__note { margin: 0 0 var(--space-2); }
+.dash-section__subtitle { margin: 0 0 2px; font-size: 0.95rem; }
+.dash-section__charts { display: grid; gap: var(--space-6); }
+@media (min-width: 900px) { .dash-section__charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
