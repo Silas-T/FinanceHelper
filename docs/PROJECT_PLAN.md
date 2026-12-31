@@ -397,8 +397,23 @@ on finished parts (accounts, transactions, categories), and all tables already e
   `savings_return_pct&spread_pct&loan_payments_in_expenses&return_<groupId>`.
 - **Links:** `/wealth?period=6m|1y|3y|5y|all`, `/wealth?from=…&to=…`, `/wealth#forecast`.
 
-### F11 – Extend the dashboard (A)
-- Cards for net worth, assets and outstanding loans, 12-month net worth mini chart, all linked.
+### F11 – Extend the dashboard (A) – ✅ done
+- Net worth at the top with its change and a 12-month mini chart (links to `/wealth`); the same
+  calculation as the net worth page.
+- Six compact tiles: accounts, assets, loans, income, expenses and savings rate of the month,
+  each a link (`/accounts`, `/assets`, `/loans`, filtered transactions, overview).
+- To keep it an overview on phones (before: ~3.5 screen heights, now ~1.4): upcoming payments,
+  account balances, spending (ring chart + 6-month bars) and recent transactions are foldable
+  `<details>` sections with a one-line summary next to the title. Open on wide screens, closed on
+  phones; what the user opens or closes is remembered (localStorage); `/dashboard#<list id>`
+  opens the section around that list.
+- **Files:** `services/dashboard.js`, `public/dashboard.html`, `public/js/pages/dashboard.js`,
+  `public/css/components.css`, `tests/dashboard.test.js`.
+- **API:** `GET /api/dashboard` additionally returns `wealth { net_cents, accounts_cents,
+  assets_cents, loans_cents, asset_count, loan_count, change_cents, since, trend[] }` and
+  `upcoming.count` / `upcoming.net_cents`.
+- Also fixed: the API test helper now asks the OS for a free port (random ports sometimes hit a
+  running server, which made tests fail now and then).
 
 ### F12 – Benchmark data (B)
 - Research the Destatis "Laufende Wirtschaftsrechnungen" (consumer spending of private households

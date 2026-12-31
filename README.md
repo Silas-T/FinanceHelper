@@ -33,10 +33,12 @@ FinanceHelper is a web app that gives you an overview of your personal finances:
   are included in all balances and totals
 - Income & expense overview for a chosen period: totals, savings rate, table per category and
   four charts (expenses and income by category, income vs. expenses per month, expense trend)
-- Dashboard: total balance, income, expenses and savings rate of the month, top expense
-  categories, income vs. expenses of the last 6 months, account balances, upcoming recurring
-  payments and the last 5 transactions; every figure, chart segment and list row links to the
-  page or the exact entry with the details; new users get a getting-started guide
+- Dashboard: net worth with its last 12 months as a mini chart; tiles for accounts, assets,
+  loans, income, expenses and savings rate of the month; foldable sections for upcoming
+  recurring payments, account balances, spending (top categories, income vs. expenses of the
+  last 6 months) and the last 5 transactions, each with a one-line summary – open on laptops,
+  closed on phones, remembered per browser; every figure, chart segment and list row links to
+  the page or the exact entry with the details; new users get a getting-started guide
 - Assets (real estate, stocks/ETFs, precious metals, …): current value, gain/loss since
   purchase, value history with manual value updates, value per group as a ring chart; own asset
   groups with an expected yearly return
