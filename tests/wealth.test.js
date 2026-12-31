@@ -94,6 +94,11 @@ test('history with a chosen period and its validation', async () => {
   const from = addMonths(today, -2);
   const { body } = await request('GET', `/wealth/history?from=${from}&to=${today}`, { cookie: alice });
   assert.equal(body.points[0].date, from);
+  assert.equal(body.starts_at_first_date, false);
+  // A period that starts before the first data begins with the first data
+  const longer = (await request('GET', `/wealth/history?from=${addMonths(today, -60)}`, { cookie: alice })).body;
+  assert.equal(longer.from, addMonths(today, -6));
+  assert.equal(longer.starts_at_first_date, true);
   for (const [query, field] of [
     [`to=${addMonths(today, 1)}`, 'to'],
     [`from=${today}&to=${addMonths(today, -1)}`, 'from'],

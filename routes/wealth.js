@@ -7,7 +7,8 @@
  *   GET /api/wealth/history?from=YYYY-MM-DD&to=YYYY-MM-DD
  *       net worth and its parts (accounts, asset groups, loans) at the start,
  *       at every month end and at the end of the period.
- *       Without `from` the history starts with the first account, asset or loan.
+ *       Without `from`, or with a `from` before the first account, asset or loan,
+ *       the history starts with that first date.
  *
  *   GET /api/wealth/forecast?years=10&monthly_savings_cents=…&savings_return_pct=0
  *                           &spread_pct=2&loan_payments_in_expenses=true&return_<groupId>=…
@@ -63,6 +64,10 @@ router.get('/history', async (req, res, next) => {
     }
     if (hasErrors(errors)) return sendValidationErrors(res, errors);
 
+    // Nothing is known before the first account, asset or loan: start there
+    const startsAtFirst = Boolean(first && from < first && first <= to);
+    if (startsAtFirst) from = first;
+
     const points = netWorthSeries(data, historyDates(from, to));
     const start = points[0];
     const end = points.at(-1);
@@ -71,6 +76,7 @@ router.get('/history', async (req, res, next) => {
       from,
       to,
       first_date: first,
+      starts_at_first_date: startsAtFirst,
       groups: groupsOf(data.assets).map(({ id, name, color }) => ({ id, name, color })),
       points,
       change: {
